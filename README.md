@@ -57,7 +57,7 @@ irm https://gitee.com/gaoyuanqi/dld/raw/main/install.ps1 | iex
 
 ### 方式二：cargo install
 
-需要安装好 [Rust 工具链](https://rust-lang.org/zh-CN/)（≥1.97.0），从源码编译安装
+需要安装好 [Rust 工具链](https://rust-lang.org/zh-CN/)（≥1.97.0），从源码编译安装；目前开发环境使用 Rust 1.100.0
 
 > 国内建议先配置 crates.io 镜像（中科大），在 `~/.cargo/config.toml` 写入：
 >
