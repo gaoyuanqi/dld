@@ -55,6 +55,23 @@ jobs:
       - name: Run tests
         run: cargo test
 
+  # 用声明的 MSRV 实际编译一遍，防止代码或依赖悄悄越过最低版本线
+  msrv-check:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Rust 1.97（MSRV）
+        uses: dtolnay/rust-toolchain@1.97.0
+
+      - name: Cache dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: 用 MSRV 检查编译
+        run: cargo check --locked
+
   install-sh-check:
     runs-on: ubuntu-latest
     steps:
