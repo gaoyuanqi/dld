@@ -87,6 +87,7 @@ Q宠大乐斗个人版代玩辅助
 - clippy 不加 `--all-targets`：测试代码按规范允许 unwrap（Rust 规范「测试除外」依赖默认目标检查实现），加了会立即报大量 unwrap_used 错误
 - audit.yml 依赖审计非阻断（continue-on-error）：advisory 是外部时间驱动事件，与代码变更无关，不卡 bugfix 合入，红标即告警
 - Dependabot：开 alerts / security updates / grouped security updates / malware alerts；不开 version updates（定期 PR 烧 4 OS 矩阵）和 automatic dependency submission（Rust 不在支持生态，Cargo.lock 已静态解析）
+- ci.yml 触发 paths 不含 README 与 workflow 文件本身：纯文档/workflow 改动不触发 CI
 
 ## Gitee 镜像
 
@@ -95,6 +96,12 @@ Q宠大乐斗个人版代玩辅助
 - Gitee 支持 latest 下载路由（`/releases/download/latest/` 已实测可用），install.sh 直拼 URL 无需 API 解析
 - Gitee API 偶发瞬时 404，workflow 中清理类步骤保持 best-effort 容错
 - Gitee 侧 issue/PR 已关闭，反馈引导至 GitHub Issues
+
+## MSRV
+
+- Cargo.toml 的 `rust-version` 声明 MSRV，依赖解析以此为界；`cargo update` 不更新 MSRV 过线的依赖是预期行为，输出会显示「highest Rust X compatible」
+- ci.yml 的 `msrv-check` job 用声明版本实测编译，防止代码或依赖悄悄过线
+- 上调 MSRV 需同步改三处：Cargo.toml（`rust-version`）、ci.yml（`msrv-check` 的 toolchain 版本）、README（badge、安装说明、开发环境版本）
 
 # Git Commit 规范
 
@@ -136,6 +143,7 @@ type: 中文描述
 - 可见性最小化：`publish = false`，模块间共享用 `pub(crate)`，不对 crate 外暴露
 - 配置字段优先用中文标识符与 JSON 键名一致；键名含特殊字符（`*`、`type` 等）时用英文标识符加 `#[serde(rename)]`；其余代码遵循 Rust 命名惯例
 - 不轻易加第三方依赖，优先标准库
+- 依赖版本声明：1.0+ 的包用主版本号简写（`serde = "1"`）；0.x 的包保留两段（`reqwest = "0.13"`），简写成 `"0"` 会解析到 0.0.x
 - 测试内联在文件底部 `#[cfg(test)] mod tests`
 - 错误信息两层结构：底层错误「描述（定位）：细节」（如 `接口返回空响应（{url}），可能不在活动时间`）；任务日志「值 => 描述」（如 `{show_poetry} => 诗句库未收录`），值在前便于快速定位
 - install.sh 保持 POSIX sh：trap 清理函数须保证退出码为 0（用 if 包裹），否则 dash 会把 trap 退出码当作脚本退出码
