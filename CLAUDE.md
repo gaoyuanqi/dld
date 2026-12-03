@@ -33,7 +33,7 @@ Q宠大乐斗个人版代玩辅助
 
 - SHA256SUMS 仅发布 GitHub（独立信任根），Gitee 侧不携带校验文件
 - 校验失败必须 fail-closed 拒绝安装；显式跳过开关（`SKIP_VERIFY=1` / `-SkipVerify`）默认关闭，不得静默降级
-- 脚本改动后验证：CI 自动跑 dash -n / PowerShell Parser 语法检查；行为变更需手动 dispatch「安装验证」workflow 实测
+- 脚本改动后验证：CI 自动跑 dash -n / PowerShell Parser 语法检查；install-verify.yml 由 release 发布/每周定时/手动 dispatch 触发，行为变更需手动 dispatch 实测
 - 负向测试必须断言拒绝原因（校验失败），仅断言退出码会掩盖参数/网络错误
 
 ## HTTP 请求
