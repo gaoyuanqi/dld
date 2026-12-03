@@ -1,3 +1,8 @@
+//! 任务登记与分发
+//!
+//! 通过 `tasks!` 宏从「任务名 => 任务模块」列表统一生成
+//! [`Task`] 枚举、全部任务列表与 [`run_task`] 分发函数
+
 mod bang_pai_ji_tan;
 mod bang_pai_shang_hui;
 mod bang_pai_yuan_zheng_jun;

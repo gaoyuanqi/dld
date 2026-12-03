@@ -1,3 +1,8 @@
+//! 任务执行上下文
+//!
+//! [`DaLeDou`] 绑定单个账号的配置、HTTP 客户端和日志，
+//! 任务函数通过它发起请求、读取配置、记录日志
+
 use std::sync::Arc;
 
 use anyhow::{Result, bail};
