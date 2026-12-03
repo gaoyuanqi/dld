@@ -50,12 +50,17 @@ pub async fn run(d: &DaLeDou) {
         return;
     }
 
+    // 判断是否有可领取的任务
+    let has_claimable = data.taskinfo.iter().any(|i| i.task_status == "1");
+
     for item in &data.taskinfo {
-        // 可领取
         if item.task_status == "1" {
             领取(d, &item.task_id).await;
-            一键领取(d).await;
         }
+    }
+
+    if has_claimable {
+        一键领取(d).await;
     }
 
     // 未满级
