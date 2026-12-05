@@ -180,7 +180,7 @@ where dld
 大乐斗文字版链接：
 
 ```
-https://dld.qzapp.z.qq.com/qpet/cgi-bin/phonepk?zapp_uin=&sid=&channel=0&g_ut=1&cmd=index
+https://dld.qzapp.z.qq.com/qpet/cgi-bin/phonepk?cmd=index
 ```
 
 如果有电脑，可以从浏览器开发者工具里面直接复制
