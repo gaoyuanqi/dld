@@ -152,6 +152,11 @@ async fn 遗迹征伐(d: &DaLeDou) {
     悬赏任务(d).await;
 }
 
+/// 是否进入休赛期：当前时刻到达赛季结束时间戳前 7 天即视为结束
+fn 是否赛季结束(finishtime: i64, now: i64) -> bool {
+    now >= finishtime - 604_800 // 604_800 秒 = 7 天
+}
+
 async fn is_finish_time(d: &DaLeDou) -> bool {
     #[derive(Deserialize)]
     struct FinishTime {
@@ -181,8 +186,7 @@ async fn is_finish_time(d: &DaLeDou) -> bool {
         }
     };
 
-    let off_season = ts - 604_800;
-    Timestamp::now().as_second() >= off_season
+    是否赛季结束(ts, Timestamp::now().as_second())
 }
 
 async fn 异兽洞窟(d: &DaLeDou) {
@@ -488,4 +492,21 @@ async fn 兑换(d: &DaLeDou, name: &str, id: &str, num: u8) {
 
     d.log(TASK, &format!("{name}*{num} => {}", data.msg));
     time::sleep(Duration::from_millis(200)).await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // 结束时间戳前 7 天为休赛期开始：早于休赛期不算结束，到达即算
+    #[test]
+    fn test_是否赛季结束() {
+        // off_season = 604800 - 604800 = 0
+        assert!(!是否赛季结束(604_800, -1));
+        assert!(是否赛季结束(604_800, 0));
+        assert!(是否赛季结束(604_800, 1));
+        // off_season = 1000000 - 604800 = 395200
+        assert!(!是否赛季结束(1_000_000, 395_199));
+        assert!(是否赛季结束(1_000_000, 395_200));
+    }
 }
