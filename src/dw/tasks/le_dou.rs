@@ -418,3 +418,34 @@ async fn 乐斗记录(d: &DaLeDou, repid: &str) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // 门槛 NPC：历练低于门槛拒绝，达到门槛放行
+    #[test]
+    fn test_npc_lv_ok_thresholds() {
+        let cases = [
+            ("9", 20),    // 乐斗剑君
+            ("11", 30),   // 月敏妹妹
+            ("12", 40),   // 俊猴王
+            ("16", 50),   // 乐斗程管
+            ("33", 60),   // 金毛鹅王
+            ("155", 90),  // 一灯大师
+            ("156", 100), // 黄药师
+        ];
+        for (uin, lv) in cases {
+            assert!(!npc_lv_ok(uin, lv - 1));
+            assert!(npc_lv_ok(uin, lv));
+        }
+    }
+
+    // 无门槛 NPC：任意历练放行
+    #[test]
+    fn test_npc_lv_ok_no_threshold() {
+        for uin in ["0", "1", "2", "999"] {
+            assert!(npc_lv_ok(uin, 0));
+        }
+    }
+}
