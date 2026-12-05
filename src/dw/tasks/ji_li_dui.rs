@@ -6,11 +6,12 @@
 
 use std::time::Duration;
 
+use jiff::Span;
 use jiff::civil::Date;
-use jiff::{Span, ZonedDateTime};
 use serde::Deserialize;
 use tokio::time;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "吉利兑";
@@ -27,7 +28,7 @@ pub async fn run(d: &DaLeDou) {
     }
 
     // 仅活动结束前一天兑换
-    let now = ZonedDateTime::now();
+    let now = clock::now();
     match 是否结束前一天(&data.acttime, now.year(), now.month(), now.day()) {
         Some(true) => {}
         Some(false) => return,

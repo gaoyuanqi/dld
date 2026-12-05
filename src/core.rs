@@ -10,6 +10,7 @@
 
 pub mod accounts;
 pub mod client;
+pub mod clock;
 pub mod config;
 pub mod log;
 pub mod paths;

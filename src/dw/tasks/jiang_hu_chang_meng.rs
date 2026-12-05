@@ -7,11 +7,11 @@
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use jiff::ZonedDateTime;
 use jiff::civil::Weekday;
 use serde::Deserialize;
 use tokio::time;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 #[derive(Deserialize)]
@@ -52,7 +52,7 @@ pub async fn run(d: &DaLeDou) {
     }
 
     // 周四兑换
-    if ZonedDateTime::now().weekday() == Weekday::Thursday {
+    if clock::now().weekday() == Weekday::Thursday {
         兑换商店(d).await;
     }
 }

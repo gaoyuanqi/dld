@@ -6,10 +6,10 @@
 
 use std::time::Duration;
 
-use jiff::ZonedDateTime;
 use serde::Deserialize;
 use tokio::time;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "职业挑战";
@@ -44,7 +44,7 @@ pub async fn run(d: &DaLeDou) {
     }
 
     // 挑战时间为每天12点~24点
-    let now = ZonedDateTime::now();
+    let now = clock::now();
     let hour = now.hour();
     if !(12..24).contains(&hour) {
         return;

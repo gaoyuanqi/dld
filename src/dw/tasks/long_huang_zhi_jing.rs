@@ -14,10 +14,10 @@
 
 use std::time::Duration;
 
-use jiff::ZonedDateTime;
 use serde::Deserialize;
 use tokio::time;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "龙凰之境";
@@ -58,7 +58,7 @@ pub async fn run(d: &DaLeDou) {
         return;
     }
 
-    let now = ZonedDateTime::now();
+    let now = clock::now();
     let day = now.day();
 
     // 未报名

@@ -4,11 +4,11 @@
 
 use std::time::Duration;
 
-use jiff::ZonedDateTime;
 use jiff::civil::Weekday;
 use serde::Deserialize;
 use tokio::time;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "踢馆";
@@ -69,7 +69,7 @@ pub async fn run(d: &DaLeDou) {
     };
 
     // 不是星期六
-    if ZonedDateTime::now().weekday() != Weekday::Saturday {
+    if clock::now().weekday() != Weekday::Saturday {
         return;
     }
 

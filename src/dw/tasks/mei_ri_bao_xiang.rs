@@ -2,17 +2,17 @@
 //!
 //! 周四打开
 
-use jiff::ZonedDateTime;
 use jiff::civil::Weekday;
 use serde::Deserialize;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "每日宝箱";
 
 pub async fn run(d: &DaLeDou) {
     // 不是星期四
-    if ZonedDateTime::now().weekday() != Weekday::Thursday {
+    if clock::now().weekday() != Weekday::Thursday {
         return;
     }
 

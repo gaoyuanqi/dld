@@ -2,16 +2,16 @@
 //!
 //! 周四领取职业挑战排行奖励
 
-use jiff::ZonedDateTime;
 use jiff::civil::Weekday;
 use serde::Deserialize;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "挑战领奖";
 
 pub async fn run(d: &DaLeDou) {
-    if ZonedDateTime::now().weekday() != Weekday::Thursday {
+    if clock::now().weekday() != Weekday::Thursday {
         return;
     }
 

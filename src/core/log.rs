@@ -12,10 +12,12 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, bail};
+use jiff::Span;
 use jiff::civil::{Date, DateTime};
-use jiff::{Span, ZonedDateTime};
 use tokio::sync::mpsc::error::TrySendError;
 use tokio::sync::mpsc::{Receiver, Sender};
+
+use crate::core::clock;
 
 /// 日志通道容量：足以容纳所有任务的日志突发，超出时丢弃新日志
 pub(crate) const LOG_CHANNEL_CAPACITY: usize = 1024;
@@ -165,7 +167,7 @@ pub fn cleanup_old_logs(logs_dir: &Path, retention_days: u8) {
 }
 
 fn do_cleanup(logs_dir: &Path, retention_days: u8) {
-    let today = ZonedDateTime::now().date();
+    let today = clock::now().date();
     let cutoff = today.saturating_sub(Span::new().days((retention_days - 1) as i64));
 
     let entries = match fs::read_dir(logs_dir) {
@@ -242,7 +244,7 @@ mod tests {
         let writer = LogWriter::new(rx, dir.path(), false);
 
         let logger = Logger::new(dir.path(), "123456", tx.clone()).unwrap();
-        let now = ZonedDateTime::now().datetime();
+        let now = clock::now().datetime();
         logger.log(now, "开始乐斗", "完成");
         logger.log(now, "帮派任务", "领取成功");
 
@@ -266,7 +268,7 @@ mod tests {
         let writer = LogWriter::new(rx, dir.path(), false);
 
         let logger = Logger::new(dir.path(), "123456", tx.clone()).unwrap();
-        let now = ZonedDateTime::now().datetime();
+        let now = clock::now().datetime();
         logger.log(now, "一", "1");
         logger.log(now, "二", "2");
         logger.log(now, "三", "3"); // 通道已满，被丢弃
@@ -288,7 +290,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let (tx, mut rx) = tokio::sync::mpsc::channel(2);
         let logger = Logger::new(dir.path(), "123456", tx).unwrap();
-        let now = ZonedDateTime::now().datetime();
+        let now = clock::now().datetime();
 
         logger.log(now, "一", "1");
         logger.log(now, "二", "2");
@@ -314,7 +316,7 @@ mod tests {
 
         let logger_a = Logger::new(dir.path(), "111", tx.clone()).unwrap();
         let logger_b = Logger::new(dir.path(), "222", tx.clone()).unwrap();
-        let now = ZonedDateTime::now().datetime();
+        let now = clock::now().datetime();
         logger_a.log(now, "开始乐斗", "完成");
         logger_b.log(now, "帮派任务", "领取成功");
 
@@ -345,7 +347,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let logs_dir = dir.path();
 
-        let today = ZonedDateTime::now().date();
+        let today = clock::now().date();
         let old_date = today.saturating_sub(Span::new().days(10));
         let recent_date = today.saturating_sub(Span::new().days(2));
 
@@ -372,7 +374,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let logs_dir = dir.path();
 
-        let today = ZonedDateTime::now().date();
+        let today = clock::now().date();
         let yesterday = today.saturating_sub(Span::new().days(1));
 
         let qq_dir = logs_dir.join("123456");

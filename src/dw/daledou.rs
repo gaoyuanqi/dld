@@ -6,10 +6,10 @@
 use std::sync::Arc;
 
 use anyhow::{Result, bail};
-use jiff::ZonedDateTime;
 use serde::de::DeserializeOwned;
 
 use crate::core::client::DaLeDouClient;
+use crate::core::clock;
 use crate::core::config::{AccountConfig, GlobalConfig};
 use crate::core::log::Logger;
 
@@ -69,8 +69,7 @@ impl DaLeDou {
 
     /// 记录任务日志
     pub fn log(&self, task_name: &str, msg: &str) {
-        self.logger
-            .log(ZonedDateTime::now().datetime(), task_name, msg);
+        self.logger.log(clock::now().datetime(), task_name, msg);
     }
 
     /// Cookie 是否已失效

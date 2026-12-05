@@ -4,11 +4,11 @@
 //!
 //! 周日领取奖励、报名帮战、激活祝福
 
-use jiff::ZonedDateTime;
 use jiff::civil::Weekday;
 
 use serde::Deserialize;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "我的帮派";
@@ -47,7 +47,7 @@ pub async fn run(d: &DaLeDou) {
     }
 
     // 星期天
-    if ZonedDateTime::now().weekday() == Weekday::Sunday {
+    if clock::now().weekday() == Weekday::Sunday {
         帮战(d).await;
     }
 

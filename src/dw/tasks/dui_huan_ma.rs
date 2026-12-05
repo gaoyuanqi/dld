@@ -2,16 +2,16 @@
 //!
 //! 周四微信兑换
 
-use jiff::ZonedDateTime;
 use jiff::civil::Weekday;
 use serde::Deserialize;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "兑换码";
 
 pub async fn run(d: &DaLeDou) {
-    if ZonedDateTime::now().weekday() != Weekday::Thursday {
+    if clock::now().weekday() != Weekday::Thursday {
         return;
     }
 

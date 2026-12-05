@@ -4,15 +4,15 @@
 //!
 //! 执行时间：每天 6:00–23:59
 
-use jiff::ZonedDateTime;
 use serde::Deserialize;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "抢地盘";
 
 pub async fn run(d: &DaLeDou) {
-    let hour = ZonedDateTime::now().hour();
+    let hour = clock::now().hour();
     if (0..5).contains(&hour) {
         return;
     }

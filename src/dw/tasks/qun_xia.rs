@@ -1,14 +1,14 @@
 //! 报名群侠
 
-use jiff::ZonedDateTime;
 use serde::Deserialize;
 
+use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "群侠";
 
 pub async fn run(d: &DaLeDou) {
-    let now = ZonedDateTime::now();
+    let now = clock::now();
     let hour = now.hour();
 
     // 不在报名时间（13:00:00-22:59:59）
