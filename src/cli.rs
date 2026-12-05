@@ -169,7 +169,7 @@ enum Command {
         #[command(flatten)]
         qq: QqArg,
     },
-    /// 打开
+    /// 周四打开
     每日宝箱 {
         #[command(flatten)]
         qq: QqArg,
