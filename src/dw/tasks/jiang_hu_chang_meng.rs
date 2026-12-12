@@ -88,6 +88,7 @@ async fn 匹配副本(d: &DaLeDou, item: &CopyList, bag: Option<&BeiBao>) {
         "天涯浪子" => 跑副本(d, item, 副本::天涯, bag).await,
         "全真古墓意难平" => 跑副本(d, item, 副本::全真, bag).await,
         "南海有岛名侠客" => 跑副本(d, item, 副本::南海, bag).await,
+        "老鹅的圣诞冒险" => 跑副本(d, item, 副本::老鹅, bag).await,
         _ => {}
     }
 }
@@ -136,6 +137,7 @@ enum 副本 {
     天涯,
     全真,
     南海,
+    老鹅,
 }
 
 /// 从背包查找香炉数量：背包中没有该香炉说明数量为 0
@@ -243,6 +245,7 @@ async fn 跑副本(d: &DaLeDou, copy: &CopyList, kind: 副本, bag: Option<&BeiB
                 副本::天涯 => 天涯事件(d, &data, &copy.name, cur_days).await,
                 副本::全真 => 全真事件(d, &data, &copy.name, cur_days).await,
                 副本::南海 => 南海事件(d, &data, &copy.name, cur_days).await,
+                副本::老鹅 => 老鹅事件(d, &data, &copy.name, cur_days).await,
             };
             if let Some(v) = v {
                 data = v;
@@ -516,6 +519,49 @@ async fn 南海事件(d: &DaLeDou, data: &Begin, copy_name: &str, cur_days: u32)
     选择事件(d, copy_name, id).await?;
     // 采摘野果
     return 奇遇选项(d, copy_name, "1").await;
+}
+
+/// 最多500金币
+async fn 老鹅事件(d: &DaLeDou, data: &Begin, copy_name: &str, cur_days: u32) -> Option<Begin> {
+    if let Some(id) = 战斗(data) {
+        return 选择事件(d, copy_name, id).await;
+    }
+
+    if cur_days == 1 {
+        let id = 奇遇(data)?;
+        选择事件(d, copy_name, id).await?;
+        // 喝口酒
+        return 奇遇选项(d, copy_name, "1").await;
+    }
+
+    if cur_days == 2 {
+        let id = 奇遇(data)?;
+        选择事件(d, copy_name, id).await?;
+        // 要挟清官
+        return 奇遇选项(d, copy_name, "3").await;
+    }
+
+    if cur_days == 4 {
+        let id = 奇遇(data)?;
+        let data = 选择事件(d, copy_name, id).await?;
+
+        // 你们走到了郊外，路上遇到了暴风雪
+        if data.event_desc.ends_with("暴风雪") {
+            // 继续前行
+            奇遇选项(d, copy_name, "1").await?;
+        }
+
+        // 认真搜寻/线路1/大快朵颐/出手制止
+        return 奇遇选项(d, copy_name, "1").await;
+    }
+
+    // cur_days == 5
+    let id = 奇遇(data)?;
+    选择事件(d, copy_name, id).await?;
+    // 抓住麋鹿
+    奇遇选项(d, copy_name, "2").await;
+    // 圣诞祝福
+    return 奇遇选项(d, copy_name, "2").await;
 }
 
 /// 优先金币最多的战斗，无金币数字时回退首个任意战斗

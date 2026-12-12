@@ -38,6 +38,8 @@ pub struct ChangMengCopy {
     pub 全真古墓意难平: u32,
     /// 执行次数上限，0~200
     pub 南海有岛名侠客: u32,
+    /// 执行次数上限，0~200
+    pub 老鹅的圣诞冒险: u32,
 }
 
 impl ChangMengCopy {
@@ -52,6 +54,7 @@ impl ChangMengCopy {
             "天涯浪子" => self.天涯浪子,
             "全真古墓意难平" => self.全真古墓意难平,
             "南海有岛名侠客" => self.南海有岛名侠客,
+            "老鹅的圣诞冒险" => self.老鹅的圣诞冒险,
             _ => 0,
         }
     }
@@ -65,6 +68,7 @@ impl ChangMengCopy {
         validate_range!("江湖长梦.副本.天涯浪子", self.天涯浪子, 0, 200);
         validate_range!("江湖长梦.副本.全真古墓意难平", self.全真古墓意难平, 0, 200);
         validate_range!("江湖长梦.副本.南海有岛名侠客", self.南海有岛名侠客, 0, 200);
+        validate_range!("江湖长梦.副本.老鹅的圣诞冒险", self.老鹅的圣诞冒险, 0, 200);
         Ok(())
     }
 }
@@ -118,6 +122,7 @@ mod tests {
             天涯浪子: 8,
             全真古墓意难平: 9,
             南海有岛名侠客: 10,
+            老鹅的圣诞冒险: 11,
         };
         assert_eq!(copy.limit("柒承的忙碌日常"), 3);
         assert_eq!(copy.limit("倚天屠龙归我心"), 4);
@@ -127,69 +132,8 @@ mod tests {
         assert_eq!(copy.limit("天涯浪子"), 8);
         assert_eq!(copy.limit("全真古墓意难平"), 9);
         assert_eq!(copy.limit("南海有岛名侠客"), 10);
+        assert_eq!(copy.limit("老鹅的圣诞冒险"), 11);
         assert_eq!(copy.limit("未知副本"), 0);
-    }
-
-    // 兑换上限超上限报错
-    #[test]
-    fn test_exchange_out_of_range() {
-        assert!(
-            serde_json::from_str::<ChangMengExchange>(r#"{"玄铁令": 51}"#)
-                .unwrap()
-                .validate()
-                .is_err()
-        );
-        assert!(
-            serde_json::from_str::<ChangMengExchange>(r#"{"淬火结晶": 51}"#)
-                .unwrap()
-                .validate()
-                .is_err()
-        );
-        assert!(
-            serde_json::from_str::<ChangMengExchange>(r#"{"石中剑": 51}"#)
-                .unwrap()
-                .validate()
-                .is_err()
-        );
-        assert!(
-            serde_json::from_str::<ChangMengExchange>(r#"{"大型武器符咒": 51}"#)
-                .unwrap()
-                .validate()
-                .is_err()
-        );
-        assert!(
-            serde_json::from_str::<ChangMengExchange>(r#"{"中型武器符咒": 51}"#)
-                .unwrap()
-                .validate()
-                .is_err()
-        );
-        assert!(
-            serde_json::from_str::<ChangMengExchange>(r#"{"小型武器符咒": 51}"#)
-                .unwrap()
-                .validate()
-                .is_err()
-        );
-        assert!(
-            serde_json::from_str::<ChangMengExchange>(r#"{"投掷武器符咒": 51}"#)
-                .unwrap()
-                .validate()
-                .is_err()
-        );
-    }
-
-    // 兑换上限边界值合法
-    #[test]
-    fn test_exchange_range_ok() {
-        let json = r#"{"玄铁令": 50, "淬火结晶": 50, "石中剑": 50, "大型武器符咒": 50, "中型武器符咒": 50, "小型武器符咒": 50, "投掷武器符咒": 50}"#;
-        let config: ChangMengExchange = serde_json::from_str(json).unwrap();
-        config.validate().unwrap();
-        assert_eq!(config.玄铁令, 50);
-        assert_eq!(config.淬火结晶, 50);
-        assert_eq!(config.石中剑, 50);
-        assert_eq!(config.大型武器符咒, 50);
-        assert_eq!(config.中型武器符咒, 50);
-        assert_eq!(config.小型武器符咒, 50);
-        assert_eq!(config.投掷武器符咒, 50);
     }
 
     // 副本执行次数超上限报错
@@ -253,5 +197,67 @@ mod tests {
         config.validate().unwrap();
         assert_eq!(config.柒承的忙碌日常, 200);
         assert_eq!(config.绝世秘籍之争, 200);
+    }
+
+    // 兑换上限超上限报错
+    #[test]
+    fn test_exchange_out_of_range() {
+        assert!(
+            serde_json::from_str::<ChangMengExchange>(r#"{"玄铁令": 51}"#)
+                .unwrap()
+                .validate()
+                .is_err()
+        );
+        assert!(
+            serde_json::from_str::<ChangMengExchange>(r#"{"淬火结晶": 51}"#)
+                .unwrap()
+                .validate()
+                .is_err()
+        );
+        assert!(
+            serde_json::from_str::<ChangMengExchange>(r#"{"石中剑": 51}"#)
+                .unwrap()
+                .validate()
+                .is_err()
+        );
+        assert!(
+            serde_json::from_str::<ChangMengExchange>(r#"{"大型武器符咒": 51}"#)
+                .unwrap()
+                .validate()
+                .is_err()
+        );
+        assert!(
+            serde_json::from_str::<ChangMengExchange>(r#"{"中型武器符咒": 51}"#)
+                .unwrap()
+                .validate()
+                .is_err()
+        );
+        assert!(
+            serde_json::from_str::<ChangMengExchange>(r#"{"小型武器符咒": 51}"#)
+                .unwrap()
+                .validate()
+                .is_err()
+        );
+        assert!(
+            serde_json::from_str::<ChangMengExchange>(r#"{"投掷武器符咒": 51}"#)
+                .unwrap()
+                .validate()
+                .is_err()
+        );
+    }
+
+    // 兑换上限边界值合法
+    #[test]
+    fn test_exchange_range_ok() {
+        let json = r#"{"玄铁令": 50, "淬火结晶": 50, "石中剑": 50, "大型武器符咒": 50, "中型武器符咒": 50, "小型武器符咒": 50, "投掷武器符咒": 50}"#;
+        let config: ChangMengExchange = serde_json::from_str(json).unwrap();
+        config.validate().unwrap();
+        assert_eq!(config.玄铁令, 50);
+        assert_eq!(config.淬火结晶, 50);
+        assert_eq!(config.石中剑, 50);
+        assert_eq!(config.大型武器符咒, 50);
+        assert_eq!(config.中型武器符咒, 50);
+        assert_eq!(config.小型武器符咒, 50);
+        assert_eq!(config.投掷武器符咒, 50);
     }
 }
