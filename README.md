@@ -37,13 +37,13 @@
 **一条命令安装（推荐）**
 
 ```bash
-cargo install --git https://gitee.com/gaoyuanqi/dld.git --locked
+cargo install --git https://github.com/gaoyuanqi/dld.git --locked
 ```
 
 **克隆后安装**
 
 ```bash
-git clone https://gitee.com/gaoyuanqi/dld.git
+git clone https://github.com/gaoyuanqi/dld.git
 cd dld
 cargo install --path . --locked
 ```

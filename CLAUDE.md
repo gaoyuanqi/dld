@@ -83,13 +83,6 @@ Q宠大乐斗个人版代玩辅助
 - Dependabot：开 alerts / security updates / grouped security updates / malware alerts；不开 version updates（定期 PR 烧 4 OS 矩阵）和 automatic dependency submission（Rust 不在支持生态，Cargo.lock 已静态解析）
 - ci.yml 触发 paths 不含 README 与 workflow 文件本身：纯文档/workflow 改动不触发 CI
 
-## Gitee 镜像
-
-- `gitee-mirror.yml`：push main 自动同步代码到 Gitee 镜像
-- `release.yml` 的 gitee-sync job：发版自动同步 Release + 5 平台附件（并行上传）
-- Gitee API 偶发瞬时 404，workflow 中清理类步骤保持 best-effort 容错
-- Gitee 侧 issue/PR 已关闭，反馈引导至 GitHub Issues
-
 ## MSRV
 
 - Cargo.toml 的 `rust-version` 声明 MSRV，依赖解析以此为界；`cargo update` 不更新 MSRV 过线的依赖是预期行为，输出会显示「highest Rust X compatible」
