@@ -18,44 +18,9 @@
 - 用户提交的账号 Cookie 仅存储在本地，开发者不收集、不上传任何用户数据
 - 最后更新：2026-08-15
 
-## 安全说明
-
-安装脚本会校验下载的二进制 SHA256 哈希，校验文件仅从 GitHub 发布（独立信任根），防止镜像或传输途中被篡改，校验失败会中止安装
-
-- 能防：Gitee 镜像被入侵后替换二进制、下载途中被篡改或损坏
-- 不能防：GitHub 仓库或账号被接管（攻击者可同时替换二进制与校验文件）、作者本人作恶
-- 高安全需求可改用源码安装：[方式二：cargo install](#方式二cargo-install)
-- 本地数据保护：Cookie 等敏感数据以仅所有者可读写权限存储（Unix 下文件 0600、目录 0700）
-
 ## 安装
 
-### 方式一：一键安装（推荐）
-
-> ⚠️ **安全提示**：切勿直接执行任何未经审查的脚本。强烈建议运行前先浏览器打开链接查看源码。所有安装脚本均开源、无混淆，可放心审计
->
-> 🚀 脚本自动优先从 [Gitee 镜像](https://gitee.com/gaoyuanqi/dld) 下载（国内加速），失败自动回退 GitHub，无需额外配置。支持平台：Linux x86_64 / arm64、macOS x86_64 / arm64、Windows x86_64
-
-**Linux / macOS**
-
-```bash
-curl -fsSL https://gitee.com/gaoyuanqi/dld/raw/main/install.sh | sh
-```
-
-**Windows**
-
-首次使用 PowerShell 执行安装脚本前，可能需要调整执行策略（仅需一次）：
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
-
-然后在 PowerShell 中执行：
-
-```powershell
-irm https://gitee.com/gaoyuanqi/dld/raw/main/install.ps1 | iex
-```
-
-### 方式二：cargo install
+### cargo install
 
 需要安装好 [Rust 工具链](https://rust-lang.org/zh-CN/)（≥1.97.0），从源码编译安装；目前开发环境使用 Rust 1.100.0
 
@@ -157,22 +122,8 @@ cargo doc --open
 
 ### 如何卸载？
 
-- **一键脚本安装**：删除 `~/.local/bin/dld`（Windows 上为 `%USERPROFILE%\.local\bin\dld.exe`）
-- **cargo 安装**：`cargo uninstall dld`
-
-### 两种方式都装了，执行的是哪个？
-
-Shell 按 `PATH` 中目录的先后顺序查找，先找到的先执行。查看当前调用的路径：
-
 ```bash
-# macOS / Linux
-which dld
-
-# Windows (CMD)
-where dld
-
-# Windows (PowerShell)
-(Get-Command dld).Source
+cargo uninstall dld
 ```
 
 ### 如何获取大乐斗Cookie

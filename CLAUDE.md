@@ -29,13 +29,6 @@ Q宠大乐斗个人版代玩辅助
 - 新文件用 `OpenOptions::mode(0600)` 创建即收紧；已存在文件必须显式 `set_permissions` 收紧（`mode` 只对新文件生效）
 - 启动时幂等收紧，覆盖老用户升级前创建的宽松权限文件
 
-## 安装脚本
-
-- SHA256SUMS 仅发布 GitHub（独立信任根），Gitee 侧不携带校验文件
-- 校验失败必须 fail-closed 拒绝安装；显式跳过开关（`SKIP_VERIFY=1` / `-SkipVerify`）默认关闭，不得静默降级
-- 脚本改动后验证：CI 自动跑 dash -n / PowerShell Parser 语法检查；install-verify.yml 由 release 发布/每周定时/手动 dispatch 触发，行为变更需手动 dispatch 实测
-- 负向测试必须断言拒绝原因（校验失败），仅断言退出码会掩盖参数/网络错误
-
 ## HTTP 请求
 
 - 大乐斗接口返回 GBK 编码 JSON，解码用 `encoding_rs::GBK.decode()`
@@ -94,7 +87,6 @@ Q宠大乐斗个人版代玩辅助
 
 - `gitee-mirror.yml`：push main 自动同步代码到 Gitee 镜像
 - `release.yml` 的 gitee-sync job：发版自动同步 Release + 5 平台附件（并行上传）
-- Gitee 支持 latest 下载路由（`/releases/download/latest/` 已实测可用），install.sh 直拼 URL 无需 API 解析
 - Gitee API 偶发瞬时 404，workflow 中清理类步骤保持 best-effort 容错
 - Gitee 侧 issue/PR 已关闭，反馈引导至 GitHub Issues
 
@@ -146,4 +138,3 @@ type: 中文描述
 - 依赖版本声明：1.0+ 的包用主版本号简写（`serde = "1"`）；0.x 的包保留两段（`reqwest = "0.13"`），简写成 `"0"` 会解析到 0.0.x
 - 测试内联在文件底部 `#[cfg(test)] mod tests`
 - 错误信息两层结构：底层错误「描述（定位）：细节」（如 `接口返回空响应（{url}），可能不在活动时间`）；任务日志「值 => 描述」（如 `{show_poetry} => 诗句库未收录`），值在前便于快速定位
-- install.sh 保持 POSIX sh：trap 清理函数须保证退出码为 0（用 if 包裹），否则 dash 会把 trap 退出码当作脚本退出码
