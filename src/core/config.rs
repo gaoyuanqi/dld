@@ -124,7 +124,7 @@ impl UpdatableConfig for AccountConfig {
 }
 
 /// 同步配置 diff 结果
-pub(crate) struct DiffResult {
+pub struct DiffResult {
     pub added: Vec<String>,
     pub removed: Vec<String>,
 }
@@ -135,7 +135,7 @@ pub(crate) struct DiffResult {
 /// [`create_default`](UpdatableConfig::create_default) 等默认实现
 /// 实现者只需提供 [`section_title`](UpdatableConfig::section_title)，
 /// 可选覆盖 [`validate`](UpdatableConfig::validate) 校验字段取值范围
-pub(crate) trait UpdatableConfig: Default + DeserializeOwned + Serialize {
+pub trait UpdatableConfig: Default + DeserializeOwned + Serialize {
     /// 配置节标题，如 "全局配置"、"账号配置"
     fn section_title() -> &'static str;
 
@@ -219,7 +219,7 @@ pub(crate) trait UpdatableConfig: Default + DeserializeOwned + Serialize {
 }
 
 /// 从 JSON Value 中按点号分隔路径获取叶子值
-pub(crate) fn get_leaf_value<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
+pub fn get_leaf_value<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
     let mut current = value;
     for part in path.split('.') {
         current = current.get(part)?;

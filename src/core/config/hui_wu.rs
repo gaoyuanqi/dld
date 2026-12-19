@@ -12,7 +12,7 @@ pub struct HuiWu {
 }
 
 impl HuiWu {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         validate_range!("会武.兑换真黄金卷轴数量", self.兑换真黄金卷轴数量, 0, 100);
         Ok(())
     }

@@ -30,7 +30,7 @@ pub enum Region {
 
 impl Region {
     /// 转换为接口参数值
-    pub(crate) fn api_value(&self) -> &str {
+    pub fn api_value(&self) -> &str {
         match self {
             Self::东海 => "1",
             Self::南荒 => "2",

@@ -23,7 +23,7 @@ impl Default for WoDeBangPai {
 }
 
 impl WoDeBangPai {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         if self.供奉.len() > 40 {
             bail!("我的帮派.供奉 期望 0~40 个，当前 {} 个", self.供奉.len());
         }

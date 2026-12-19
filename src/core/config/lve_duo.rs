@@ -30,7 +30,7 @@ impl Default for LueDuo {
 }
 
 impl LueDuo {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         validate_range!("掠夺.目标战力", self.目标战力, 0, 99999);
         validate_range!("掠夺.战力增量", self.战力增量, 0, 9999);
         Ok(())

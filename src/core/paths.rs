@@ -41,7 +41,7 @@ impl Paths {
     }
 
     /// 从指定数据根目录创建 Paths 并确保子目录存在（测试用）
-    pub(crate) fn new_from(data_dir: &Path) -> Result<Self> {
+    fn new_from(data_dir: &Path) -> Result<Self> {
         let paths = Self {
             logs_dir: data_dir.join("logs"),
             config_dir: data_dir.join("config"),
@@ -112,7 +112,7 @@ impl Paths {
     ///
     /// 幂等：每次启动调用，已收紧的路径重复设置无副作用
     /// 覆盖老用户升级前创建的宽松权限文件
-    pub(crate) fn tighten_permissions(&self) -> Result<()> {
+    pub fn tighten_permissions(&self) -> Result<()> {
         #[cfg(unix)]
         {
             use anyhow::Context;

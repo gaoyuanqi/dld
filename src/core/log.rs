@@ -20,15 +20,15 @@ use tokio::sync::mpsc::{Receiver, Sender};
 use crate::core::clock;
 
 /// 日志通道容量：足以容纳所有任务的日志突发，超出时丢弃新日志
-pub(crate) const LOG_CHANNEL_CAPACITY: usize = 1024;
+pub const LOG_CHANNEL_CAPACITY: usize = 1024;
 
 /// 待写入的日志消息
 #[derive(Debug)]
-pub(crate) struct LogMessage {
-    pub(crate) qq: String,
-    pub(crate) now: DateTime,
-    pub(crate) task_name: String,
-    pub(crate) result: String,
+pub struct LogMessage {
+    qq: String,
+    now: DateTime,
+    task_name: String,
+    result: String,
 }
 
 /// 账号级别日志记录器：向日志通道发送消息
@@ -42,7 +42,7 @@ impl Logger {
     ///
     /// 创建前校验日志目录可写，消息由 [`LogWriter`] 统一落盘，
     /// 是否同步输出到控制台由 [`LogWriter::new`] 的开关控制
-    pub(crate) fn new(logs_dir: &Path, qq: &str, tx: Sender<LogMessage>) -> Result<Self> {
+    pub fn new(logs_dir: &Path, qq: &str, tx: Sender<LogMessage>) -> Result<Self> {
         let log_dir = logs_dir.join(qq);
 
         // 确保日志目录存在
@@ -82,7 +82,7 @@ impl Logger {
 }
 
 /// 日志写入器：消费日志通道，控制台输出并落盘
-pub(crate) struct LogWriter {
+pub struct LogWriter {
     rx: Receiver<LogMessage>,
     logs_dir: PathBuf,
     console: bool,
@@ -90,7 +90,7 @@ pub(crate) struct LogWriter {
 
 impl LogWriter {
     /// 创建日志写入器（`console` 控制是否同步输出到控制台）
-    pub(crate) fn new(rx: Receiver<LogMessage>, logs_dir: &Path, console: bool) -> Self {
+    pub fn new(rx: Receiver<LogMessage>, logs_dir: &Path, console: bool) -> Self {
         Self {
             rx,
             logs_dir: logs_dir.to_path_buf(),
@@ -99,7 +99,7 @@ impl LogWriter {
     }
 
     /// 消费日志消息直到通道关闭，随后正常退出
-    pub(crate) async fn run(mut self) {
+    pub async fn run(mut self) {
         while let Some(msg) = self.rx.recv().await {
             if self.console {
                 println!(

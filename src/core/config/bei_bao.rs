@@ -31,7 +31,7 @@ impl Default for BeiBao {
 }
 
 impl BeiBao {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         if self.使用.len() > 50 {
             bail!("背包.使用 物品上限 50 个，当前 {} 个", self.使用.len());
         }

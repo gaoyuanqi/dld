@@ -21,7 +21,7 @@ pub struct MenPaiExchange {
 }
 
 impl MenPaiExchange {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         validate_range!("门派邀请赛.兑换.炼气石", self.炼气石, 0, 20);
         validate_range!("门派邀请赛.兑换.门派强化书", self.门派强化书, 0, 20);
         Ok(())

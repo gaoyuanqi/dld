@@ -147,7 +147,7 @@ impl DuiHuanShangDian {
         self.0.iter().any(|s| s == goods_name)
     }
 
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         if self.0.len() > 10 {
             bail!("帮派商会.兑换商店 物品上限 10 个，当前 {} 个", self.0.len());
         }

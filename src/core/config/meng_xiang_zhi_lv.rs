@@ -20,7 +20,7 @@ impl Default for MengXiangZhiLv {
 }
 
 impl MengXiangZhiLv {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         validate_range!(
             "梦想之旅.最多消耗梦幻机票数量",
             self.最多消耗梦幻机票数量,

@@ -32,7 +32,7 @@ impl Default for LiLian {
 }
 
 impl LiLian {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         let bosses = &self.乐斗顺序;
         if bosses.len() != 9 {
             bail!(

@@ -67,7 +67,7 @@ pub enum YiShouDongKuBoss {
 
 impl YiShouDongKuBoss {
     /// 转换为接口参数id
-    pub(crate) fn api_value(&self) -> u8 {
+    pub fn api_value(&self) -> u8 {
         match self {
             Self::异兽幼崽 => 1,
             Self::异兽战士 => 2,

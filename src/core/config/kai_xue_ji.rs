@@ -59,7 +59,7 @@ pub enum FengKuangXuYuan {
 
 impl FengKuangXuYuan {
     /// 具体奖励
-    pub(crate) fn item_name(&self) -> &str {
+    pub fn item_name(&self) -> &str {
         match self {
             Self::神兵 => "神兵",
             Self::神铠 => "神铠",

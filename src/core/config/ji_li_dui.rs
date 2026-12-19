@@ -27,7 +27,7 @@ impl Default for JiLiDui {
 }
 
 impl JiLiDui {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         if self.兑换优先级.len() > 12 {
             bail!(
                 "吉利兑.兑换优先级 物品上限 12 个，当前 {} 个",

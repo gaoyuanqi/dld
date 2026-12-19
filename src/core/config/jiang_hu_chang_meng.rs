@@ -59,7 +59,7 @@ impl ChangMengCopy {
         }
     }
 
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         validate_range!("江湖长梦.副本.柒承的忙碌日常", self.柒承的忙碌日常, 0, 200);
         validate_range!("江湖长梦.副本.倚天屠龙归我心", self.倚天屠龙归我心, 0, 200);
         validate_range!("江湖长梦.副本.绝世秘籍之争", self.绝世秘籍之争, 0, 200);
@@ -94,7 +94,7 @@ pub struct ChangMengExchange {
 }
 
 impl ChangMengExchange {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         validate_range!("江湖长梦.兑换上限.玄铁令", self.玄铁令, 0, 50);
         validate_range!("江湖长梦.兑换上限.淬火结晶", self.淬火结晶, 0, 50);
         validate_range!("江湖长梦.兑换上限.石中剑", self.石中剑, 0, 50);

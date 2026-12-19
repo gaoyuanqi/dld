@@ -7,7 +7,7 @@ use jiff::ZonedDateTime;
 use jiff::tz::TimeZone;
 
 /// 当前北京时间
-pub(crate) fn now() -> ZonedDateTime {
+pub fn now() -> ZonedDateTime {
     to_beijing(Timestamp::now())
 }
 

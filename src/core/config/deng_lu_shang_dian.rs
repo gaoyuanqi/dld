@@ -37,7 +37,7 @@ pub enum DengLuShangDianExchange {
 
 impl DengLuShangDianExchange {
     /// 物品名称，用于匹配接口返回的兑换物品列表
-    pub(crate) fn item_name(&self) -> &str {
+    pub fn item_name(&self) -> &str {
         match self {
             Self::黄金卷轴 => "黄金卷轴",
             Self::孙子兵法 => "孙子兵法",

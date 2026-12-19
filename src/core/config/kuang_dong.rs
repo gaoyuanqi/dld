@@ -35,7 +35,7 @@ pub enum KuangDongFloor {
 }
 
 impl KuangDongFloor {
-    pub(crate) fn api_value(&self) -> &str {
+    pub fn api_value(&self) -> &str {
         match self {
             Self::F1 => "1",
             Self::F2 => "2",
@@ -58,7 +58,7 @@ pub enum KuangDongMode {
 }
 
 impl KuangDongMode {
-    pub(crate) fn api_value(&self) -> &str {
+    pub fn api_value(&self) -> &str {
         match self {
             Self::Easy => "1",
             Self::Normal => "2",

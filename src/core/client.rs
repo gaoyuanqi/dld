@@ -202,7 +202,7 @@ fn should_retry(json: &serde_json::Value) -> bool {
 /// - 字符串内非法转义（如 `"\n"` 漏写 n 只剩 `"\"`）补一个反斜杠成为字面量
 ///
 /// 合法内容原样保留；没有脏数据时输出与输入完全相同
-pub(crate) fn repair_dirty_json(text: &str) -> String {
+fn repair_dirty_json(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
     let mut in_string = false;
@@ -255,7 +255,7 @@ pub(crate) fn repair_dirty_json(text: &str) -> String {
 ///
 /// column 按字符计（与 serde_json 一致），多字节字符不会被截半；
 /// 片段两侧被截断时以省略号标记
-pub(crate) fn preview_around(text: &str, line: usize, column: usize) -> String {
+fn preview_around(text: &str, line: usize, column: usize) -> String {
     // 定位到第 line 行
     let target_line = text.lines().nth(line.saturating_sub(1)).unwrap_or("");
     // 错误列对应的字节索引，clamp 到行内

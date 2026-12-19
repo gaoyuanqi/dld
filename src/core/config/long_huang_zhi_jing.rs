@@ -25,7 +25,7 @@ pub struct LongHuangYunJi {
 }
 
 impl LongHuangYunJi {
-    pub(crate) fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         validate_range!("龙凰之境.兑换上限.凰髓", self.凰髓, 0, 100);
         validate_range!("龙凰之境.兑换上限.凰火", self.凰火, 0, 16);
         validate_range!("龙凰之境.兑换上限.龙玉", self.龙玉, 0, 100);
