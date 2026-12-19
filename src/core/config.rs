@@ -7,7 +7,7 @@
 //!
 //! # 核心 trait
 //!
-//! `UpdatableConfig` 提供加载、校验、同步更新的统一接口
+//! [`UpdatableConfig`] 提供加载、校验、同步更新的统一接口
 //! `dld 同步配置` 会对比磁盘 JSON 与默认结构体，自动补充新字段、删除废弃字段
 
 use std::collections::HashSet;
