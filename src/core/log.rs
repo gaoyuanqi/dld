@@ -33,12 +33,47 @@ pub struct LogMessage {
     result: String,
 }
 
+/// 日志发送端：日志通道与通道满时的丢弃计数
+#[derive(Clone)]
+pub struct LogSender {
+    tx: Sender<LogMessage>,
+    dropped: Arc<AtomicUsize>,
+}
+
+impl LogSender {
+    /// 创建日志通道，返回发送端与接收端
+    pub fn channel(capacity: usize) -> (Self, Receiver<LogMessage>) {
+        let (tx, rx) = tokio::sync::mpsc::channel(capacity);
+        (
+            Self {
+                tx,
+                dropped: Arc::new(AtomicUsize::new(0)),
+            },
+            rx,
+        )
+    }
+
+    /// 发送消息：通道满时丢弃并累计计数、关闭时静默，不影响任务执行
+    pub fn send(&self, msg: LogMessage) {
+        match self.tx.try_send(msg) {
+            Ok(()) => {}
+            Err(TrySendError::Full(_)) => {
+                self.dropped.fetch_add(1, Ordering::Relaxed);
+            }
+            Err(TrySendError::Closed(_)) => {}
+        }
+    }
+
+    /// 通道满时丢弃的消息总数
+    pub fn dropped_count(&self) -> usize {
+        self.dropped.load(Ordering::Relaxed)
+    }
+}
+
 /// 账号级别日志记录器：向日志通道发送消息
 pub struct Logger {
-    tx: Sender<LogMessage>,
+    sender: LogSender,
     qq: String,
-    /// 通道满时丢弃的消息计数，由 App 汇总输出
-    dropped: Arc<AtomicUsize>,
 }
 
 impl Logger {
@@ -46,13 +81,8 @@ impl Logger {
     ///
     /// 创建前校验日志目录可写，消息由 [`LogWriter`] 统一落盘，
     /// 是否同步输出到控制台由 [`LogWriter::new`] 的开关控制；
-    /// 通道满丢弃消息时累加到 `dropped` 计数
-    pub fn new(
-        logs_dir: &Path,
-        qq: &str,
-        tx: Sender<LogMessage>,
-        dropped: Arc<AtomicUsize>,
-    ) -> Result<Self> {
+    /// 通道满丢弃消息时累加到 `sender` 的计数
+    pub fn new(logs_dir: &Path, qq: &str, sender: LogSender) -> Result<Self> {
         let log_dir = logs_dir.join(qq);
 
         // 确保日志目录存在
@@ -68,27 +98,19 @@ impl Logger {
         let _ = fs::remove_file(&test_file);
 
         Ok(Self {
-            tx,
+            sender,
             qq: qq.to_string(),
-            dropped,
         })
     }
 
     /// 记录日志：发送消息到日志通道（已满时丢弃并累计计数、关闭时静默，不影响任务执行）
     pub fn log(&self, now: DateTime, task_name: &str, result: &str) {
-        let msg = LogMessage {
+        self.sender.send(LogMessage {
             qq: self.qq.clone(),
             now,
             task_name: task_name.to_string(),
             result: result.to_string(),
-        };
-        match self.tx.try_send(msg) {
-            Ok(()) => {}
-            Err(TrySendError::Full(_)) => {
-                self.dropped.fetch_add(1, Ordering::Relaxed);
-            }
-            Err(TrySendError::Closed(_)) => {}
-        }
+        });
     }
 }
 
@@ -257,23 +279,17 @@ mod tests {
     #[tokio::test]
     async fn test_writer_persists_logs_in_order() {
         let dir = tempfile::tempdir().unwrap();
-        let (tx, rx) = tokio::sync::mpsc::channel(LOG_CHANNEL_CAPACITY);
+        let (sender, rx) = LogSender::channel(LOG_CHANNEL_CAPACITY);
         let writer = LogWriter::new(rx, dir.path(), false);
 
-        let logger = Logger::new(
-            dir.path(),
-            "123456",
-            tx.clone(),
-            Arc::new(AtomicUsize::new(0)),
-        )
-        .unwrap();
+        let logger = Logger::new(dir.path(), "123456", sender.clone()).unwrap();
         let now = clock::now().datetime();
         logger.log(now, "开始乐斗", "完成");
         logger.log(now, "帮派任务", "领取成功");
 
         // 关闭通道，writer 消费完所有消息后退出
         drop(logger);
-        drop(tx);
+        drop(sender);
         writer.run().await;
 
         let content = fs::read_to_string(log_file_path(dir.path(), "123456", now.date())).unwrap();
@@ -287,18 +303,18 @@ mod tests {
     #[tokio::test]
     async fn test_channel_full_drops_new_logs() {
         let dir = tempfile::tempdir().unwrap();
-        let (tx, rx) = tokio::sync::mpsc::channel(2);
+        let (sender, rx) = LogSender::channel(2);
         let writer = LogWriter::new(rx, dir.path(), false);
 
-        let dropped = Arc::new(AtomicUsize::new(0));
-        let logger = Logger::new(dir.path(), "123456", tx.clone(), Arc::clone(&dropped)).unwrap();
+        let logger = Logger::new(dir.path(), "123456", sender.clone()).unwrap();
         let now = clock::now().datetime();
         logger.log(now, "一", "1");
         logger.log(now, "二", "2");
         logger.log(now, "三", "3"); // 通道已满，被丢弃
 
         drop(logger);
-        drop(tx);
+        let dropped = sender.dropped_count();
+        drop(sender);
         writer.run().await;
 
         let content = fs::read_to_string(log_file_path(dir.path(), "123456", now.date())).unwrap();
@@ -307,15 +323,15 @@ mod tests {
         assert!(lines[0].contains("一：1"));
         assert!(lines[1].contains("二：2"));
         // 丢弃计数 +1
-        assert_eq!(dropped.load(Ordering::Relaxed), 1);
+        assert_eq!(dropped, 1);
     }
 
     // 通道积压被消费后恢复，后续日志正常发送
     #[tokio::test]
     async fn test_channel_recovers_after_consume() {
         let dir = tempfile::tempdir().unwrap();
-        let (tx, mut rx) = tokio::sync::mpsc::channel(2);
-        let logger = Logger::new(dir.path(), "123456", tx, Arc::new(AtomicUsize::new(0))).unwrap();
+        let (sender, mut rx) = LogSender::channel(2);
+        let logger = Logger::new(dir.path(), "123456", sender).unwrap();
         let now = clock::now().datetime();
 
         logger.log(now, "一", "1");
@@ -337,20 +353,18 @@ mod tests {
     #[tokio::test]
     async fn test_writer_routes_logs_by_qq() {
         let dir = tempfile::tempdir().unwrap();
-        let (tx, rx) = tokio::sync::mpsc::channel(LOG_CHANNEL_CAPACITY);
+        let (sender, rx) = LogSender::channel(LOG_CHANNEL_CAPACITY);
         let writer = LogWriter::new(rx, dir.path(), false);
 
-        let logger_a =
-            Logger::new(dir.path(), "111", tx.clone(), Arc::new(AtomicUsize::new(0))).unwrap();
-        let logger_b =
-            Logger::new(dir.path(), "222", tx.clone(), Arc::new(AtomicUsize::new(0))).unwrap();
+        let logger_a = Logger::new(dir.path(), "111", sender.clone()).unwrap();
+        let logger_b = Logger::new(dir.path(), "222", sender.clone()).unwrap();
         let now = clock::now().datetime();
         logger_a.log(now, "开始乐斗", "完成");
         logger_b.log(now, "帮派任务", "领取成功");
 
         drop(logger_a);
         drop(logger_b);
-        drop(tx);
+        drop(sender);
         writer.run().await;
 
         let file_a = log_file_path(dir.path(), "111", now.date());

@@ -8,21 +8,19 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::Path;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use reqwest::Client;
 use serde_json::Value;
 use tokio::sync::Semaphore;
-use tokio::sync::mpsc::{Sender, channel};
 
 use crate::core::accounts::{Account, AccountStore};
 use crate::core::client::{self, DaLeDouClient};
 use crate::core::config::{AccountConfig, GlobalConfig, UpdatableConfig, get_leaf_value};
 use crate::core::file;
 use crate::core::log::{
-    LOG_CHANNEL_CAPACITY, LogMessage, LogWriter, Logger, cleanup_old_logs, remove_account_logs,
+    LOG_CHANNEL_CAPACITY, LogSender, LogWriter, Logger, cleanup_old_logs, remove_account_logs,
 };
 use crate::core::paths::Paths;
 use crate::dw::daledou::DaLeDou;
@@ -151,12 +149,7 @@ impl App {
         let started = Instant::now();
 
         // 日志通道：各账号任务发送日志，单一 writer 统一输出并落盘
-        let (log_tx, log_rx) = channel::<LogMessage>(LOG_CHANNEL_CAPACITY);
-        let dropped_logs = Arc::new(AtomicUsize::new(0));
-        let log_ctx = LogContext {
-            tx: log_tx,
-            dropped: dropped_logs.clone(),
-        };
+        let (log_sender, log_rx) = LogSender::channel(LOG_CHANNEL_CAPACITY);
         let log_paths = self.paths.clone();
         let log_writer = tokio::spawn(async move {
             LogWriter::new(log_rx, log_paths.logs_dir(), true)
@@ -176,7 +169,7 @@ impl App {
                     self.paths.clone(),
                     global_config.clone(),
                     semaphore.clone(),
-                    log_ctx.clone(),
+                    log_sender.clone(),
                 ));
                 (qq, handle)
             })
@@ -192,11 +185,11 @@ impl App {
             }
         }
 
-        // 所有账号任务已结束，关闭日志通道并等待日志全部落盘
-        drop(log_ctx);
+        // 所有账号任务已结束，记录丢弃计数后关闭日志通道并等待日志全部落盘
+        let dropped = log_sender.dropped_count();
+        drop(log_sender);
         let log_result = log_writer.await;
 
-        let dropped = dropped_logs.load(Ordering::Relaxed);
         if dropped > 0 {
             eprintln!("日志通道已满，本次运行丢弃了 {dropped} 条日志");
         }
@@ -233,13 +226,6 @@ impl App {
     }
 }
 
-/// 日志发送上下文：通道发送端与丢弃计数
-#[derive(Clone)]
-struct LogContext {
-    tx: Sender<LogMessage>,
-    dropped: Arc<AtomicUsize>,
-}
-
 /// 执行单个账号的任务（`task` 为 `None` 表示执行全部），并发由信号量控制
 async fn run_account(
     acc: Account,
@@ -248,14 +234,14 @@ async fn run_account(
     paths: Paths,
     global_config: Arc<GlobalConfig>,
     semaphore: Arc<Semaphore>,
-    log_ctx: LogContext,
+    log_sender: LogSender,
 ) -> Result<()> {
     let _permit = semaphore.acquire_owned().await;
 
     let config_path = paths.account_config_file(&acc.qq);
     let config = AccountConfig::load(&config_path)?;
 
-    let logger = Logger::new(paths.logs_dir(), &acc.qq, log_ctx.tx, log_ctx.dropped)?;
+    let logger = Logger::new(paths.logs_dir(), &acc.qq, log_sender)?;
     let client = DaLeDouClient::new(&http_client, &acc.record.cookie);
     let d = DaLeDou::new(&acc.qq, client, logger, global_config, config);
 
