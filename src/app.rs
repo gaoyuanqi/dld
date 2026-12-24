@@ -166,11 +166,13 @@ impl App {
 
         // 所有账号任务已结束，关闭日志通道并等待日志全部落盘
         drop(log_tx);
-        let _ = log_writer.await;
+        let log_result = log_writer.await;
 
         report_results(total, &failures, started.elapsed());
 
         cleanup_old_logs(self.paths.logs_dir(), global_config.运行时.日志保留天数);
+
+        log_result.context("日志写入任务异常")?;
 
         Ok(())
     }
