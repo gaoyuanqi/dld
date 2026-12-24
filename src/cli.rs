@@ -10,7 +10,7 @@
 
 use std::io::{self, IsTerminal};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 
 use crate::app::App;
@@ -85,8 +85,9 @@ macro_rules! task_commands {
 
             match cli.command {
                 Command::登记 => {
-                    let cookie = read_cookie_from_stdin()?;
-                    app.register(&cookie).await?
+                    while let Some(cookie) = read_cookie_from_stdin()? {
+                        app.register(&cookie).await?;
+                    }
                 }
                 Command::注销 { qq } => app.unregister(&qq)?,
                 Command::标准目录 => app.print_std_dirs(),
@@ -188,22 +189,25 @@ task_commands! {
     重阳太白诗会 => "口令提交、领取",
 }
 
-/// 从标准输入读取一行 Cookie
-fn read_cookie_from_stdin() -> Result<String> {
+/// 从标准输入读取一行 Cookie，空行或 EOF 返回 None
+fn read_cookie_from_stdin() -> Result<Option<String>> {
     if io::stdin().is_terminal() {
-        eprint!("请粘贴 Cookie 后回车：");
+        eprint!("请粘贴 Cookie 后回车（空行结束）：");
     }
 
     let mut line = String::new();
-    io::stdin()
+    let bytes = io::stdin()
         .read_line(&mut line)
         .context("读取标准输入失败")?;
+    if bytes == 0 {
+        return Ok(None);
+    }
 
     let cookie = line.trim();
     if cookie.is_empty() {
-        bail!("未读取到 Cookie，请通过标准输入提供");
+        return Ok(None);
     }
-    Ok(cookie.to_string())
+    Ok(Some(cookie.to_string()))
 }
 
 #[cfg(test)]
