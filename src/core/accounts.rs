@@ -62,9 +62,7 @@ impl Account {
     fn extract_qq(cookie: &str) -> Result<String> {
         for (key, value) in Self::parse_cookie_parts(cookie) {
             if key == "newuin" {
-                if !value.chars().all(|c| c.is_ascii_digit()) {
-                    bail!("newuin 必须为纯数字，当前值：{}", value);
-                }
+                validate_qq(value)?;
                 return Ok(value.to_string());
             }
         }
@@ -260,9 +258,9 @@ mod tests {
 
     #[test]
     fn test_extract_qq_non_numeric() {
-        assert!(
-            Account::extract_qq("openId=user123; accessToken=tokenABC; newuin=abc123").is_err()
-        );
+        let err =
+            Account::extract_qq("openId=user123; accessToken=tokenABC; newuin=abc123").unwrap_err();
+        assert!(err.to_string().contains("QQ 号必须为纯数字"), "{err}");
     }
 
     // ── validate_qq 测试 ──
