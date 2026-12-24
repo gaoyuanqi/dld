@@ -89,6 +89,19 @@ pub struct AccountStore {
     path: PathBuf,
 }
 
+/// 校验 QQ 号必须为非空纯数字
+///
+/// 防止 `..`、绝对路径等意外值导致拼接文件路径时越界
+fn validate_qq(qq: &str) -> Result<()> {
+    if qq.is_empty() {
+        bail!("QQ 号不能为空");
+    }
+    if !qq.chars().all(|c| c.is_ascii_digit()) {
+        bail!("QQ 号必须为纯数字，当前值：{}", qq);
+    }
+    Ok(())
+}
+
 impl AccountStore {
     /// 创建账号存储（指定 Cookie 文件路径）
     pub fn new(path: impl AsRef<Path>) -> Self {
@@ -113,7 +126,10 @@ impl AccountStore {
     }
 
     /// 删除指定 QQ 的账号记录，返回是否确实删除（`false` 表示未找到）
+    ///
+    /// QQ 号必须为纯数字，非法值直接报错
     pub fn remove(&self, qq: &str) -> Result<bool> {
+        validate_qq(qq)?;
         let mut accounts = self.load_cookies()?;
 
         if accounts.remove(qq).is_none() {
@@ -269,6 +285,29 @@ mod tests {
         );
     }
 
+    // ── validate_qq 测试 ──
+
+    #[test]
+    fn test_validate_qq_ok() {
+        assert!(validate_qq("10001").is_ok());
+    }
+
+    #[test]
+    fn test_validate_qq_invalid() {
+        for qq in [
+            "",
+            "..",
+            "/",
+            "../global_config",
+            "/home/user",
+            "123a",
+            "123 456",
+            "１２３",
+        ] {
+            assert!(validate_qq(qq).is_err(), "应拒绝：{qq:?}");
+        }
+    }
+
     // ── AccountStore 测试 ──
 
     fn sample_account(qq: &str) -> Account {
@@ -366,6 +405,21 @@ mod tests {
         let (store, _dir) = temp_store();
         // 不保存任何账号，直接删除不存在的 — 不应报错，返回 false
         assert!(!store.remove("99999").unwrap());
+    }
+
+    #[test]
+    fn test_remove_invalid_qq_errors() {
+        let (store, dir) = temp_store();
+        store.save(&sample_account("10001")).unwrap();
+        let path = dir.path().join("accounts.json");
+        let before = fs::read_to_string(&path).unwrap();
+
+        for qq in ["", "..", "../global_config", "/home/user", "123a"] {
+            assert!(store.remove(qq).is_err(), "应拒绝：{qq:?}");
+        }
+
+        // 账号文件保持不变
+        assert_eq!(fs::read_to_string(&path).unwrap(), before);
     }
 
     // ── 文件权限测试（仅 Unix，Cookie 文件应仅所有者可读写） ──

@@ -75,13 +75,16 @@ impl App {
             println!("\n{qq} 注销成功！");
         } else {
             println!("\n未找到 QQ {qq} 的账号，无需移除");
+            return Ok(());
         }
+
         let path = self.paths.account_config_file(qq);
         if path.exists() {
             fs::remove_file(&path)
                 .with_context(|| format!("删除账号配置失败：{}", path.display()))?;
         }
         remove_account_logs(self.paths.logs_dir(), qq);
+
         Ok(())
     }
 
