@@ -37,7 +37,7 @@ pub struct App {
 }
 
 impl App {
-    /// 初始化应用程序（路径 → 单实例锁 → HTTP 客户端 → 账号存储）
+    /// 初始化应用程序（路径 → 单实例锁 → 清理临时文件 → HTTP 客户端 → 账号存储）
     pub fn init() -> Result<Self> {
         let paths = Paths::new()?;
 
@@ -46,6 +46,10 @@ impl App {
 
         // 数据目录级单实例锁，防止多进程并发读写 Cookie、配置和日志
         let lock = file::try_lock_file(paths.lock_file())?;
+
+        // 清理上次异常退出残留的原子写临时文件（持锁后执行，避免误删其他实例的临时文件）
+        file::cleanup_stale_temp_files(paths.data_dir())?;
+        file::cleanup_stale_temp_files(paths.config_dir())?;
 
         let http_client = client::default_http_client()?;
         let accounts = AccountStore::new(paths.cookies_file());

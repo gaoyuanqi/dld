@@ -78,6 +78,51 @@ pub fn try_lock_file(path: &Path) -> Result<fs::File> {
     }
 }
 
+/// 清理目录中崩溃残留的原子写临时文件（`.<文件名>.tmp.<pid>`）
+///
+/// 需在持有单实例锁后调用，避免误删其他实例正在写入的临时文件
+pub fn cleanup_stale_temp_files(dir: &Path) -> Result<()> {
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => {
+            return Err(e).with_context(|| format!("读取目录失败：{}", dir.display()));
+        }
+    };
+
+    for entry in entries {
+        let entry = entry.with_context(|| format!("读取目录项失败：{}", dir.display()))?;
+        let file_type = entry
+            .file_type()
+            .with_context(|| format!("读取文件类型失败：{}", entry.path().display()))?;
+        if !file_type.is_file() {
+            continue;
+        }
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else {
+            continue;
+        };
+        if !is_temp_file_name(name) {
+            continue;
+        }
+        let path = entry.path();
+        fs::remove_file(&path).with_context(|| format!("删除临时文件失败：{}", path.display()))?;
+    }
+
+    Ok(())
+}
+
+/// 是否为原子写临时文件名：`.<原名>.tmp.<纯数字pid>`
+fn is_temp_file_name(name: &str) -> bool {
+    let Some((prefix, pid)) = name.rsplit_once(".tmp.") else {
+        return false;
+    };
+    prefix.len() > 1
+        && prefix.starts_with('.')
+        && !pid.is_empty()
+        && pid.chars().all(|c| c.is_ascii_digit())
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -184,5 +229,49 @@ mod tests {
 
         let mode = fs::metadata(&path).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
+    }
+
+    // 临时文件名识别：.<原名>.tmp.<纯数字pid>
+    #[test]
+    fn test_is_temp_file_name() {
+        assert!(is_temp_file_name(".cookies.json.tmp.12345"));
+        assert!(is_temp_file_name(".123456.json.tmp.1"));
+        // 非临时文件
+        assert!(!is_temp_file_name("cookies.json"));
+        assert!(!is_temp_file_name(".dld.lock"));
+        assert!(!is_temp_file_name(".tmp.123"));
+        assert!(!is_temp_file_name(".foo.tmp."));
+        assert!(!is_temp_file_name(".foo.tmp.abc"));
+        assert!(!is_temp_file_name(".foo.tmp.12a"));
+    }
+
+    // 只删除匹配的临时文件，普通文件与其他文件保留
+    #[test]
+    fn test_cleanup_stale_temp_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let stale1 = dir.path().join(".cookies.json.tmp.123");
+        let stale2 = dir.path().join(".global_config.json.tmp.456");
+        let normal = dir.path().join("cookies.json");
+        let other = dir.path().join(".foo.tmp.abc");
+        let subdir = dir.path().join(".dir.tmp.1");
+        for f in [&stale1, &stale2, &normal, &other] {
+            fs::write(f, b"data").unwrap();
+        }
+        fs::create_dir(&subdir).unwrap();
+
+        cleanup_stale_temp_files(dir.path()).unwrap();
+
+        assert!(!stale1.exists());
+        assert!(!stale2.exists());
+        assert!(normal.exists());
+        assert!(other.exists());
+        assert!(subdir.is_dir());
+    }
+
+    // 目录不存在时无操作成功
+    #[test]
+    fn test_cleanup_stale_temp_files_missing_dir_ok() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(cleanup_stale_temp_files(&dir.path().join("missing")).is_ok());
     }
 }
