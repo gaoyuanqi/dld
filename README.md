@@ -62,21 +62,21 @@ dld --version
 
 ## 快速开始
 
-### 1. 帮助命令
+### 帮助命令
 
 ```bash
 dld -h
 ```
 
-### 2. 登记账号
-
-从浏览器复制大乐斗 Cookie（不要忘记两边加上双引号 `"`）：
+### 登记账号
 
 ```bash
-dld 登记 "openId=xxx; accessToken=yyy; newuin=123456"
+dld 登记
 ```
 
-### 3. 执行任务
+然后粘贴形如 `openId=...; accessToken=...; newuin=...` 的 Cookie 后回车
+
+### 执行任务
 
 执行所有账号所有任务：
 

@@ -8,7 +8,9 @@
 //! dld 帮派商会           # 单独执行帮派商会
 //! ```
 
-use anyhow::Result;
+use std::io::{self, IsTerminal};
+
+use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
 use crate::app::App;
@@ -22,10 +24,10 @@ use crate::dw::tasks::Task;
 所有任务命令（代玩、乐斗、武林等）都支持 -q 选项，用于指定单个 QQ 号。
 
 示例：
+  dld 登记
+  dld 注销 123456
   dld 标准目录
   dld 同步配置
-  dld 登记 "openId=xxx; accessToken=yyy; newuin=123456"
-  dld 注销 123456
   dld 代玩
   dld 代玩 -q 123456
   dld 邪神秘宝
@@ -48,11 +50,8 @@ struct QqArg {
 #[derive(Subcommand)]
 #[command(disable_help_subcommand = true)]
 enum Command {
-    /// 添加或更新Cookie、创建配置文件
-    登记 {
-        /// 格式："openId=...; accessToken=...; newuin=..."
-        cookie: String,
-    },
+    /// 从标准输入读取 Cookie，添加或更新账号
+    登记,
     /// 从标准目录移除Cookie、配置、日志
     注销 { qq: String },
     /// 打印程序数据存储目录
@@ -496,7 +495,10 @@ pub async fn parse_args() -> Result<()> {
     let app = App::init()?;
 
     match cli.command {
-        Command::登记 { cookie } => app.register(&cookie).await?,
+        Command::登记 => {
+            let cookie = read_cookie_from_stdin()?;
+            app.register(&cookie).await?
+        }
         Command::注销 { qq } => app.unregister(&qq)?,
         Command::标准目录 => app.print_std_dirs(),
         Command::同步配置 => app.update_config()?,
@@ -589,4 +591,22 @@ pub async fn parse_args() -> Result<()> {
     }
 
     Ok(())
+}
+
+/// 从标准输入读取一行 Cookie
+fn read_cookie_from_stdin() -> Result<String> {
+    if io::stdin().is_terminal() {
+        eprint!("请粘贴 Cookie 后回车：");
+    }
+
+    let mut line = String::new();
+    io::stdin()
+        .read_line(&mut line)
+        .context("读取标准输入失败")?;
+
+    let cookie = line.trim();
+    if cookie.is_empty() {
+        bail!("未读取到 Cookie，请通过标准输入提供");
+    }
+    Ok(cookie.to_string())
 }
