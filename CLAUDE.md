@@ -79,7 +79,7 @@ Q宠大乐斗个人版代玩辅助
 - 任务模块放 `src/dw/tasks/<任务名>.rs`，在 `tasks.rs` 顶部登记 `#[path = "tasks/<任务名>.rs"] mod <任务名>;`（非 ASCII 模块名必须用 `#[path]`，直接 `mod 中文名;` 会报 E0754），并在 `tasks!` 宏调用中加一行 `任务名,`
 - 任务模块文件顶部写 `//!` 模块文档（一句话说明，任务名即文件名，无需重复）
 - `tasks!` 会自动生成 `Task` 枚举变体、`Task::all()`、`run_task` 分发，无需手写
-- `src/cli.rs` 需手动两处：`Command` 枚举新增子命令变体（`///` 文档即帮助文案，任务命令加 `#[command(flatten)] qq: QqArg`），并在 `parse_args` 的 `match` 加一行 `Command::任务名 { qq } => app.run_task(Task::任务名, qq.qq).await?,`
+- `src/cli.rs` 在 `task_commands!` 调用列表加一行 `任务名 => "帮助文案",`，子命令变体、`-q` 参数与 `parse_args` 分发由宏自动生成
 - 同步更新 `test_task_all_count` 中的任务数量断言
 - 查表类任务（提示→答案）用内置常量，双向可查 + 同长度成组测试锁定数据（见 README 参与贡献）
 
