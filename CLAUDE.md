@@ -29,6 +29,12 @@ Q宠大乐斗个人版代玩辅助
 - 新文件用 `OpenOptions::mode(0600)` 创建即收紧；已存在文件必须显式 `set_permissions` 收紧（`mode` 只对新文件生效）
 - 启动时幂等收紧，覆盖老用户升级前创建的宽松权限文件
 
+## 原子写入与单实例锁
+
+- 数据文件（`cookies.json`、`global_config.json`、`config/<qq>.json`）统一用 `crate::core::file::write_atomic` 写入：同目录临时文件 + `rename` 原子替换，Unix 下临时文件 0600，错误统一 `写入文件失败：<目标路径>`；不要直接 `fs::write`
+- `App::init` 通过 `core::file::try_lock_file` 持有 `<data_dir>/.dld.lock` 单实例锁，防止多实例并发读写
+- `cli::parse_args` 必须先 `Cli::parse()` 再 `App::init()`：`-h`/`--help`/`--version` 在 clap 阶段退出，不创建数据目录、不拿锁
+
 ## HTTP 请求
 
 - 大乐斗接口返回 GBK 编码 JSON，解码用 `encoding_rs::GBK.decode()`
@@ -66,12 +72,14 @@ Q宠大乐斗个人版代玩辅助
 - 任务时间判断统一走 `crate::core::clock::now()`（固定上海时区），禁止直接用 `ZonedDateTime::now()`（系统时区，非东八区机器星期判断会偏一天）
 - 任务完成后自动清理过期日志（按 `日志保留天数`）
 - 任务代码日志统一走 `d.log()`，禁止在任务中直接 println/写日志文件（同步 I/O 会阻塞 tokio worker 线程）
+- 账号级失败只进入汇总统计，`execute` 返回 `Ok(())`、进程退出码 0；日志写入任务 panic（`JoinError`）则在打印统计和清理日志后向上传播，退出码 1
 
 ### 新增任务
 
 - 任务模块放 `src/dw/tasks/<拼音>.rs`，在 `tasks.rs` 的 `tasks!` 宏调用中加一行 `任务名 => 模块名,`
 - 任务模块文件顶部写 `//!` 模块文档（玩法名称及一句话说明）
-- 枚举变体、`Task::all()`、`run_task` 分发三处自动生成，无需手写
+- `tasks!` 会自动生成 `Task` 枚举变体、`Task::all()`、`run_task` 分发，无需手写
+- `src/cli.rs` 需手动两处：`Command` 枚举新增子命令变体（`///` 文档即帮助文案，任务命令加 `#[command(flatten)] qq: QqArg`），并在 `parse_args` 的 `match` 加一行 `Command::任务名 { qq } => app.run_task(Task::任务名, qq.qq).await?,`
 - 同步更新 `test_task_all_count` 中的任务数量断言
 - 查表类任务（提示→答案）用内置常量，双向可查 + 同长度成组测试锁定数据（见 README 参与贡献）
 
