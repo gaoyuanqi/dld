@@ -19,6 +19,14 @@ struct Response {
     msg: String,
 }
 
+/// 帮派任务项
+#[derive(Deserialize)]
+struct TaskItem {
+    id: String,
+    name: String,
+    state: String,
+}
+
 pub async fn run(d: &DaLeDou) {
     #[derive(Deserialize)]
     struct Query {
@@ -59,14 +67,7 @@ async fn 帮派任务(d: &DaLeDou) {
     struct Task {
         result: String,
         msg: String,
-        array: Vec<Array>,
-    }
-
-    #[derive(Deserialize)]
-    struct Array {
-        id: String,
-        name: String,
-        state: String,
+        array: Vec<TaskItem>,
     }
 
     // 任务
@@ -122,15 +123,16 @@ async fn 帮派任务(d: &DaLeDou) {
     }
 
     // 任一非 “帮派供奉” 任务可领取
-    let has_other_task_completed = data
-        .array
-        .iter()
-        .any(|i| i.state == "1" && i.name != "帮派供奉");
-    if !has_other_task_completed {
+    if !有可领取的其他任务(&data.array) {
         return;
     }
 
     帮派供奉(d).await;
+}
+
+/// 是否存在可领取的「帮派供奉」以外的任务
+fn 有可领取的其他任务(tasks: &[TaskItem]) -> bool {
+    tasks.iter().any(|i| i.state == "1" && i.name != "帮派供奉")
 }
 
 async fn 查看(d: &DaLeDou, cmd: &str) {
@@ -337,4 +339,38 @@ async fn 激活祝福(d: &DaLeDou) {
     };
 
     d.log(TASK, &data.msg);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // 构造帮派任务项
+    fn task(name: &str, state: &str) -> TaskItem {
+        TaskItem {
+            id: "1".into(),
+            name: name.into(),
+            state: state.into(),
+        }
+    }
+
+    // ─── 有可领取的其他任务 ───
+
+    #[test]
+    fn test_has_other_completed_task() {
+        // 只有帮派供奉完成不算
+        assert!(!有可领取的其他任务(&[
+            task("帮派供奉", "1"),
+            task("查看祭坛", "0")
+        ]));
+        // 其他任务完成算
+        assert!(有可领取的其他任务(&[
+            task("帮派供奉", "1"),
+            task("查看祭坛", "1")
+        ]));
+        assert!(有可领取的其他任务(&[task("查看祭坛", "1")]));
+        // 未完成不算
+        assert!(!有可领取的其他任务(&[task("查看祭坛", "0")]));
+        assert!(!有可领取的其他任务(&[]));
+    }
 }
