@@ -9,7 +9,7 @@
 //! ```
 
 use anyhow::Result;
-use clap::{CommandFactory, Parser, Subcommand};
+use clap::{Parser, Subcommand};
 
 use crate::app::App;
 use crate::dw::tasks::Task;
@@ -489,14 +489,11 @@ enum Command {
         #[command(flatten)]
         qq: QqArg,
     },
-    /// 打印帮助信息
-    #[command(name = "help")]
-    帮助,
 }
 
 pub async fn parse_args() -> Result<()> {
-    let app = App::init()?;
     let cli = Cli::parse();
+    let app = App::init()?;
 
     match cli.command {
         Command::登记 { cookie } => app.register(&cookie).await?,
@@ -589,9 +586,6 @@ pub async fn parse_args() -> Result<()> {
         Command::中秋礼盒 { qq } => app.run_task(Task::中秋礼盒, qq.qq).await?,
         Command::乐斗能量 { qq } => app.run_task(Task::乐斗能量, qq.qq).await?,
         Command::重阳太白诗会 { qq } => app.run_task(Task::重阳太白诗会, qq.qq).await?,
-        Command::帮助 => {
-            Cli::command().print_help()?;
-        }
     }
 
     Ok(())
