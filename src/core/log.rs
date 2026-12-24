@@ -127,7 +127,9 @@ impl LogWriter {
 
         match OpenOptions::new().create(true).append(true).open(&path) {
             Ok(mut f) => {
-                let _ = writeln!(f, "{}", line);
+                if let Err(e) = writeln!(f, "{}", line) {
+                    eprintln!("[{}] 无法写入日志文件 {}：{}", msg.qq, path.display(), e);
+                }
             }
             Err(e) => {
                 eprintln!("[{}] 无法打开日志文件 {}：{}", msg.qq, path.display(), e);
