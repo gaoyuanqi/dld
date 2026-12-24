@@ -8,7 +8,7 @@
 //! 文件写入为每次打开→追加→关闭
 
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -169,10 +169,11 @@ fn log_file_path(logs_dir: &Path, qq: &str, date: Date) -> PathBuf {
 /// 删除指定 QQ 的全部日志，目录不存在则无操作
 pub fn remove_account_logs(logs_dir: &Path, qq: &str) -> Result<()> {
     let dir = logs_dir.join(qq);
-    if !dir.exists() {
-        return Ok(());
+    match fs::remove_dir_all(&dir) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e).with_context(|| format!("删除账号日志失败：{}", dir.display())),
     }
-    fs::remove_dir_all(&dir).with_context(|| format!("删除账号日志失败：{}", dir.display()))
 }
 
 /// 清理超过保留天数的旧日志文件
@@ -440,5 +441,18 @@ mod tests {
     fn test_remove_account_logs_missing_ok() {
         let dir = tempfile::tempdir().unwrap();
         assert!(remove_account_logs(dir.path(), "123456").is_ok());
+    }
+
+    // 非 NotFound 错误应向上传播，不因 exists() 误判为不存在而吞掉
+    // 仅 Unix：父路径是文件时返回 ENOTDIR；Windows 会映射为 NotFound
+    #[cfg(unix)]
+    #[test]
+    fn test_remove_account_logs_propagates_non_not_found_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let not_a_dir = dir.path().join("logs");
+        fs::write(&not_a_dir, b"file").unwrap();
+
+        // not_a_dir/123456 的父路径是文件，元数据与删除均返回非 NotFound 错误
+        assert!(remove_account_logs(&not_a_dir, "123456").is_err());
     }
 }

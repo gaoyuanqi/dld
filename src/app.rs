@@ -5,6 +5,7 @@
 //! 所有用户可见输出（账号提示、目录结构、配置 diff 报告、任务统计）集中在本层
 
 use std::fs;
+use std::io::ErrorKind;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -93,9 +94,12 @@ impl App {
         }
 
         let path = self.paths.account_config_file(qq);
-        if path.exists() {
-            fs::remove_file(&path)
-                .with_context(|| format!("删除账号配置失败：{}", path.display()))?;
+        match fs::remove_file(&path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == ErrorKind::NotFound => {}
+            Err(e) => {
+                return Err(e).with_context(|| format!("删除账号配置失败：{}", path.display()));
+            }
         }
         remove_account_logs(self.paths.logs_dir(), qq)?;
         self.accounts.remove(qq)?;
