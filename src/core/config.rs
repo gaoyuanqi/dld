@@ -29,49 +29,69 @@ macro_rules! validate_range {
     };
 }
 
-mod bang_pai_shang_hui;
-mod bei_bao;
-mod deng_lu_shang_dian;
 mod global;
-mod hui_wu;
-mod ji_li_dui;
-mod jiang_hu_chang_meng;
-mod jing_ji_chang;
-mod kai_xue_ji;
-mod kuang_dong;
-mod li_lian;
-mod long_huang_zhi_jing;
-mod lve_duo;
-mod men_pai;
-mod men_pai_yao_qing_sai;
-mod meng_xiang_zhi_lv;
-mod shen_yuan_zhi_chao;
-mod shi_kong_yi_ji;
-mod wen_ding_tian_xia;
-mod wo_de_bang_pai;
-mod xia_shi_ke_zhan;
+#[path = "config/会武.rs"]
+mod 会武;
+#[path = "config/侠士客栈.rs"]
+mod 侠士客栈;
+#[path = "config/历练.rs"]
+mod 历练;
+#[path = "config/吉利兑.rs"]
+mod 吉利兑;
+#[path = "config/帮派商会.rs"]
+mod 帮派商会;
+#[path = "config/开学季.rs"]
+mod 开学季;
+#[path = "config/我的帮派.rs"]
+mod 我的帮派;
+#[path = "config/掠夺.rs"]
+mod 掠夺;
+#[path = "config/时空遗迹.rs"]
+mod 时空遗迹;
+#[path = "config/梦想之旅.rs"]
+mod 梦想之旅;
+#[path = "config/江湖长梦.rs"]
+mod 江湖长梦;
+#[path = "config/深渊之潮.rs"]
+mod 深渊之潮;
+#[path = "config/登录商店.rs"]
+mod 登录商店;
+#[path = "config/矿洞.rs"]
+mod 矿洞;
+#[path = "config/竞技场.rs"]
+mod 竞技场;
+#[path = "config/背包.rs"]
+mod 背包;
+#[path = "config/门派.rs"]
+mod 门派;
+#[path = "config/门派邀请赛.rs"]
+mod 门派邀请赛;
+#[path = "config/问鼎天下.rs"]
+mod 问鼎天下;
+#[path = "config/龙凰之境.rs"]
+mod 龙凰之境;
 
-pub use bang_pai_shang_hui::*;
-pub use bei_bao::*;
-pub use deng_lu_shang_dian::*;
 pub use global::*;
-pub use hui_wu::*;
-pub use ji_li_dui::*;
-pub use jiang_hu_chang_meng::*;
-pub use jing_ji_chang::*;
-pub use kai_xue_ji::*;
-pub use kuang_dong::*;
-pub use li_lian::*;
-pub use long_huang_zhi_jing::*;
-pub use lve_duo::*;
-pub use men_pai::*;
-pub use men_pai_yao_qing_sai::*;
-pub use meng_xiang_zhi_lv::*;
-pub use shen_yuan_zhi_chao::*;
-pub use shi_kong_yi_ji::*;
-pub use wen_ding_tian_xia::*;
-pub use wo_de_bang_pai::*;
-pub use xia_shi_ke_zhan::*;
+pub use 会武::*;
+pub use 侠士客栈::*;
+pub use 历练::*;
+pub use 吉利兑::*;
+pub use 帮派商会::*;
+pub use 开学季::*;
+pub use 我的帮派::*;
+pub use 掠夺::*;
+pub use 时空遗迹::*;
+pub use 梦想之旅::*;
+pub use 江湖长梦::*;
+pub use 深渊之潮::*;
+pub use 登录商店::*;
+pub use 矿洞::*;
+pub use 竞技场::*;
+pub use 背包::*;
+pub use 门派::*;
+pub use 门派邀请赛::*;
+pub use 问鼎天下::*;
+pub use 龙凰之境::*;
 
 /// 账号配置（每个 QQ 独享）
 ///
@@ -558,5 +578,61 @@ mod tests {
         fs::write(&path, json).unwrap();
         assert!(AccountConfig::update(&path).is_err());
         assert_eq!(read_file(&path), json);
+    }
+
+    // 解析 mod 声明并校验 `#[path = "..."]` 文件名与模块名一致，返回模块名集合
+    fn parse_mod_declarations(
+        src: &str,
+        dir: &str,
+    ) -> Result<std::collections::BTreeSet<String>, String> {
+        let lines: Vec<&str> = src.lines().collect();
+        let mut declared = std::collections::BTreeSet::new();
+        let attr_prefix = format!("#[path = \"{dir}");
+        for (i, line) in lines.iter().enumerate() {
+            let Some(module) = line.strip_prefix("mod ").and_then(|s| s.strip_suffix(';')) else {
+                continue;
+            };
+            let prev = if i == 0 { "" } else { lines[i - 1] };
+            if let Some(rest) = prev.strip_prefix(&attr_prefix) {
+                let file = rest.strip_suffix("\"]").unwrap();
+                let stem = file.strip_suffix(".rs").unwrap();
+                if stem != module {
+                    return Err(format!("#[path] 文件名与模块名不一致：{file}"));
+                }
+            }
+            declared.insert(module.to_string());
+        }
+        Ok(declared)
+    }
+
+    // mod 声明、目录文件与 pub use 保持一致
+    #[test]
+    fn test_config_mods_consistent() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let src = std::fs::read_to_string(root.join("src/core/config.rs")).unwrap();
+        let declared = parse_mod_declarations(&src, "config/").unwrap();
+        let mut files = std::collections::BTreeSet::new();
+        for entry in std::fs::read_dir(root.join("src/core/config")).unwrap() {
+            let name = entry.unwrap().file_name().into_string().unwrap();
+            if let Some(stem) = name.strip_suffix(".rs") {
+                files.insert(stem.to_string());
+            }
+        }
+        let uses: std::collections::BTreeSet<String> = src
+            .lines()
+            .filter_map(|line| line.strip_prefix("pub use "))
+            .filter_map(|rest| rest.strip_suffix("::*;"))
+            .map(str::to_string)
+            .collect();
+        assert_eq!(declared, files, "mod 声明与 config/ 目录文件不一致");
+        assert_eq!(declared, uses, "pub use 与 mod 声明不一致");
+    }
+
+    // 错配的 #[path] 与模块名应被拒绝
+    #[test]
+    fn test_config_mod_mismatch_rejected() {
+        let src = "#[path = \"config/矿洞.rs\"]\nmod 掠夺;\n";
+        let err = parse_mod_declarations(src, "config/").unwrap_err();
+        assert_eq!(err, "#[path] 文件名与模块名不一致：矿洞.rs");
     }
 }

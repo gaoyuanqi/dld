@@ -1,102 +1,188 @@
 //! 任务登记与分发
 //!
-//! 通过 `tasks!` 宏从「任务名 => 任务模块」列表统一生成
+//! 通过 `tasks!` 宏从任务名列表统一生成
 //! [`Task`] 枚举、全部任务列表与 [`run_task`] 分发函数
 
-mod bang_pai_ji_tan;
-mod bang_pai_shang_hui;
-mod bang_pai_yuan_zheng_jun;
-mod bei_bao;
-mod biao_xing_tian_xia;
-mod cai_dan_shuang;
-mod chong_yang_tai_bai_shi_hui;
-mod da_xia_hui_gui;
-mod deng_lu_shang_dian;
-mod deng_lu_you_li;
-mod dian_feng_zhi_zhan;
-mod dong_ji_hui_kui;
-mod dou_jing_tan_mi;
-mod dui_huan_ma;
-mod fei_sheng;
-mod fen_xiang;
-mod gua_gua_ka;
-mod hao_jie_bao_xiang;
-mod hao_li_ti_sheng;
-mod hao_xia_chu_shi;
-mod hua_juan_mi_zong;
-mod hua_shan_lun_jian;
-mod huan_jing;
-mod hui_wu;
-mod hui_zhang_zhan_ling;
-mod huo_yue_li_bao;
-mod ji_li_dui;
-mod ji_yun_pai;
-mod jiang_hu_chang_meng;
-mod jie_bai;
-mod jin_qiu_hui_kui;
-mod jin_ri_huo_yue_du;
-mod jing_ji_chang;
-mod kai_xue_ji;
-mod kuang_dong;
-mod le_dou;
-mod le_dou_cai_dan;
-mod le_dou_huang_li;
-mod le_dou_neng_liang;
-mod le_dou_yi_zhan;
-mod le_dou_you_ji;
-mod li_lian;
-mod lian_sai;
-mod ling_qu_tu_di;
-mod long_huang_zhi_jing;
-mod lve_duo;
-mod mei_ri_bao_xiang;
-mod mei_ri_jiang_li;
-mod men_pai;
-mod men_pai_yao_qing_sai;
-mod meng_xiang_zhi_lv;
-mod mi_ji_feng_yin;
-mod qi_hun_fu_mo;
-mod qiang_di_pan;
-mod quan_min_luan_dou;
-mod qun_xia;
-mod qun_xiong_zhu_lu;
-mod ren_wu;
-mod ren_wu_pai_qian;
-mod shen_mo_zhuan_pan;
-mod shen_yuan_mi_bao;
-mod shen_yuan_zhi_chao;
-mod shi_er_gong;
-mod shi_jie_shu;
-mod shi_kong_yi_ji;
-mod ti_guan;
-mod tiao_zhan_ling_jiang;
-mod wa_wa_ji;
-mod wan_sheng_jie;
-mod wen_ding_tian_xia;
-mod wo_de_bang_pai;
-mod wu_lin;
-mod wu_lin_meng_zhu;
-mod xia_ke_dao;
-mod xia_lv;
-mod xia_shi_ke_zhan;
-mod xian_wu_xiu_zhen;
-mod xie_shen_mi_bao;
-mod xing_yun_jin_dan;
-mod xing_yun_zhuan_pan;
-mod xu_yuan;
-mod yuan_wu_deng_gao;
-mod zhi_ye_tiao_zhan;
-mod zhong_qiu_li_he;
-mod zhou_zhou_li_bao;
+#[path = "tasks/万圣节.rs"]
+mod 万圣节;
+#[path = "tasks/世界树.rs"]
+mod 世界树;
+#[path = "tasks/中秋礼盒.rs"]
+mod 中秋礼盒;
+#[path = "tasks/乐斗.rs"]
+mod 乐斗;
+#[path = "tasks/乐斗游记.rs"]
+mod 乐斗游记;
+#[path = "tasks/乐斗能量.rs"]
+mod 乐斗能量;
+#[path = "tasks/乐斗菜单.rs"]
+mod 乐斗菜单;
+#[path = "tasks/乐斗驿站.rs"]
+mod 乐斗驿站;
+#[path = "tasks/乐斗黄历.rs"]
+mod 乐斗黄历;
+#[path = "tasks/今日活跃度.rs"]
+mod 今日活跃度;
+#[path = "tasks/仙武修真.rs"]
+mod 仙武修真;
+#[path = "tasks/任务.rs"]
+mod 任务;
+#[path = "tasks/任务派遣中心.rs"]
+mod 任务派遣中心;
+#[path = "tasks/会武.rs"]
+mod 会武;
+#[path = "tasks/侠侣.rs"]
+mod 侠侣;
+#[path = "tasks/侠士客栈.rs"]
+mod 侠士客栈;
+#[path = "tasks/侠客岛.rs"]
+mod 侠客岛;
+#[path = "tasks/元武登高.rs"]
+mod 元武登高;
+#[path = "tasks/兑换码.rs"]
+mod 兑换码;
+#[path = "tasks/全民乱斗.rs"]
+mod 全民乱斗;
+#[path = "tasks/冬季回馈.rs"]
+mod 冬季回馈;
+#[path = "tasks/分享.rs"]
+mod 分享;
+#[path = "tasks/刮刮卡.rs"]
+mod 刮刮卡;
+#[path = "tasks/十二宫.rs"]
+mod 十二宫;
+#[path = "tasks/华山论剑.rs"]
+mod 华山论剑;
+#[path = "tasks/历练.rs"]
+mod 历练;
+#[path = "tasks/吉利兑.rs"]
+mod 吉利兑;
+#[path = "tasks/周周礼包.rs"]
+mod 周周礼包;
+#[path = "tasks/器魂附魔.rs"]
+mod 器魂附魔;
+#[path = "tasks/大侠回归.rs"]
+mod 大侠回归;
+#[path = "tasks/好礼提升.rs"]
+mod 好礼提升;
+#[path = "tasks/娃娃机.rs"]
+mod 娃娃机;
+#[path = "tasks/巅峰之战.rs"]
+mod 巅峰之战;
+#[path = "tasks/帮派商会.rs"]
+mod 帮派商会;
+#[path = "tasks/帮派祭坛.rs"]
+mod 帮派祭坛;
+#[path = "tasks/帮派远征军.rs"]
+mod 帮派远征军;
+#[path = "tasks/帮派黄金联赛.rs"]
+mod 帮派黄金联赛;
+#[path = "tasks/幸运转盘.rs"]
+mod 幸运转盘;
+#[path = "tasks/幸运金蛋.rs"]
+mod 幸运金蛋;
+#[path = "tasks/幻境.rs"]
+mod 幻境;
+#[path = "tasks/开学季.rs"]
+mod 开学季;
+#[path = "tasks/徽章战令.rs"]
+mod 徽章战令;
+#[path = "tasks/我的帮派.rs"]
+mod 我的帮派;
+#[path = "tasks/抢地盘.rs"]
+mod 抢地盘;
+#[path = "tasks/挑战领奖.rs"]
+mod 挑战领奖;
+#[path = "tasks/掠夺.rs"]
+mod 掠夺;
+#[path = "tasks/斗境探秘.rs"]
+mod 斗境探秘;
+#[path = "tasks/时空遗迹.rs"]
+mod 时空遗迹;
+#[path = "tasks/梦想之旅.rs"]
+mod 梦想之旅;
+#[path = "tasks/武林.rs"]
+mod 武林;
+#[path = "tasks/武林盟主.rs"]
+mod 武林盟主;
+#[path = "tasks/每日奖励.rs"]
+mod 每日奖励;
+#[path = "tasks/每日宝箱.rs"]
+mod 每日宝箱;
+#[path = "tasks/江湖长梦.rs"]
+mod 江湖长梦;
+#[path = "tasks/活跃礼包.rs"]
+mod 活跃礼包;
+#[path = "tasks/浩劫宝箱.rs"]
+mod 浩劫宝箱;
+#[path = "tasks/深渊之潮.rs"]
+mod 深渊之潮;
+#[path = "tasks/深渊秘宝.rs"]
+mod 深渊秘宝;
+#[path = "tasks/激运牌.rs"]
+mod 激运牌;
+#[path = "tasks/猜单双.rs"]
+mod 猜单双;
+#[path = "tasks/画卷迷踪.rs"]
+mod 画卷迷踪;
+#[path = "tasks/登录商店.rs"]
+mod 登录商店;
+#[path = "tasks/登录有礼.rs"]
+mod 登录有礼;
+#[path = "tasks/矿洞.rs"]
+mod 矿洞;
+#[path = "tasks/神魔转盘.rs"]
+mod 神魔转盘;
+#[path = "tasks/秘籍封印.rs"]
+mod 秘籍封印;
+#[path = "tasks/竞技场.rs"]
+mod 竞技场;
+#[path = "tasks/结拜.rs"]
+mod 结拜;
+#[path = "tasks/群侠.rs"]
+mod 群侠;
+#[path = "tasks/群雄逐鹿.rs"]
+mod 群雄逐鹿;
+#[path = "tasks/职业挑战.rs"]
+mod 职业挑战;
+#[path = "tasks/背包.rs"]
+mod 背包;
+#[path = "tasks/许愿.rs"]
+mod 许愿;
+#[path = "tasks/豪侠出世.rs"]
+mod 豪侠出世;
+#[path = "tasks/踢馆.rs"]
+mod 踢馆;
+#[path = "tasks/邪神秘宝.rs"]
+mod 邪神秘宝;
+#[path = "tasks/重阳太白诗会.rs"]
+mod 重阳太白诗会;
+#[path = "tasks/金秋回馈.rs"]
+mod 金秋回馈;
+#[path = "tasks/镖行天下.rs"]
+mod 镖行天下;
+#[path = "tasks/门派.rs"]
+mod 门派;
+#[path = "tasks/门派邀请赛.rs"]
+mod 门派邀请赛;
+#[path = "tasks/问鼎天下.rs"]
+mod 问鼎天下;
+#[path = "tasks/领取徒弟经验.rs"]
+mod 领取徒弟经验;
+#[path = "tasks/飞升大作战.rs"]
+mod 飞升大作战;
+#[path = "tasks/龙凰之境.rs"]
+mod 龙凰之境;
 
 use crate::dw::daledou::DaLeDou;
 
-/// 从「任务名 => 任务模块」列表生成任务枚举、全部任务列表和分发函数
+/// 从任务名列表生成任务枚举、全部任务列表和分发函数
 ///
-/// 新增任务只需在 `tasks!` 调用中加一行，三处登记（枚举变体、
-/// `all()` 列表、`run_task` 分发）自动同步，避免漏登记
+/// 新增任务需在上方登记 `#[path = "tasks/<任务名>.rs"] mod <任务名>;`，
+/// 并在 `tasks!` 调用中加一行任务名，枚举变体、`all()` 列表、
+/// `run_task` 分发自动同步
 macro_rules! tasks {
-    ($($任务:ident => $模块:ident),* $(,)?) => {
+    ($($任务:ident),* $(,)?) => {
         /// 玩法任务枚举，变体由 tasks! 宏统一登记
         #[derive(Clone, Debug)]
         pub enum Task {
@@ -113,98 +199,98 @@ macro_rules! tasks {
         /// 运行单个任务
         pub async fn run_task(d: &DaLeDou, name: &Task) {
             match name {
-                $(Task::$任务 => $模块::run(d).await),*
+                $(Task::$任务 => $任务::run(d).await),*
             }
         }
     };
 }
 
 tasks! {
-    分享 => fen_xiang,
-    乐斗 => le_dou,
-    武林 => wu_lin,
-    结拜 => jie_bai,
-    侠侣 => xia_lv,
-    群侠 => qun_xia,
-    矿洞 => kuang_dong,
-    掠夺 => lve_duo,
-    踢馆 => ti_guan,
-    许愿 => xu_yuan,
-    历练 => li_lian,
-    幻境 => huan_jing,
-    门派 => men_pai,
-    会武 => hui_wu,
-    背包 => bei_bao,
-    竞技场 => jing_ji_chang,
-    十二宫 => shi_er_gong,
-    抢地盘 => qiang_di_pan,
-    侠客岛 => xia_ke_dao,
-    世界树 => shi_jie_shu,
-    每日奖励 => mei_ri_jiang_li,
-    每日宝箱 => mei_ri_bao_xiang,
-    邪神秘宝 => xie_shen_mi_bao,
-    华山论剑 => hua_shan_lun_jian,
-    巅峰之战 => dian_feng_zhi_zhan,
-    镖行天下 => biao_xing_tian_xia,
-    群雄逐鹿 => qun_xiong_zhu_lu,
-    画卷迷踪 => hua_juan_mi_zong,
-    任务 => ren_wu,
-    帮派祭坛 => bang_pai_ji_tan,
-    梦想之旅 => meng_xiang_zhi_lv,
-    问鼎天下 => wen_ding_tian_xia,
-    帮派商会 => bang_pai_shang_hui,
-    武林盟主 => wu_lin_meng_zhu,
-    全民乱斗 => quan_min_luan_dou,
-    侠士客栈 => xia_shi_ke_zhan,
-    江湖长梦 => jiang_hu_chang_meng,
-    深渊之潮 => shen_yuan_zhi_chao,
-    时空遗迹 => shi_kong_yi_ji,
-    龙凰之境 => long_huang_zhi_jing,
-    我的帮派 => wo_de_bang_pai,
-    门派邀请赛 => men_pai_yao_qing_sai,
-    帮派远征军 => bang_pai_yuan_zheng_jun,
-    飞升大作战 => fei_sheng,
-    今日活跃度 => jin_ri_huo_yue_du,
-    帮派黄金联赛 => lian_sai,
-    任务派遣中心 => ren_wu_pai_qian,
-    领取徒弟经验 => ling_qu_tu_di,
-    仙武修真 => xian_wu_xiu_zhen,
-    乐斗黄历 => le_dou_huang_li,
-    器魂附魔 => qi_hun_fu_mo,
-    兑换码 => dui_huan_ma,
-    激运牌 => ji_yun_pai,
-    猜单双 => cai_dan_shuang,
-    娃娃机 => wa_wa_ji,
-    开学季 => kai_xue_ji,
-    刮刮卡 => gua_gua_ka,
-    吉利兑 => ji_li_dui,
-    万圣节 => wan_sheng_jie,
-    乐斗驿站 => le_dou_yi_zhan,
-    神魔转盘 => shen_mo_zhuan_pan,
-    登录有礼 => deng_lu_you_li,
-    徽章战令 => hui_zhang_zhan_ling,
-    职业挑战 => zhi_ye_tiao_zhan,
-    挑战领奖 => tiao_zhan_ling_jiang,
-    斗境探秘 => dou_jing_tan_mi,
-    深渊秘宝 => shen_yuan_mi_bao,
-    活跃礼包 => huo_yue_li_bao,
-    乐斗游记 => le_dou_you_ji,
-    浩劫宝箱 => hao_jie_bao_xiang,
-    周周礼包 => zhou_zhou_li_bao,
-    好礼提升 => hao_li_ti_sheng,
-    幸运金蛋 => xing_yun_jin_dan,
-    元武登高 => yuan_wu_deng_gao,
-    乐斗菜单 => le_dou_cai_dan,
-    幸运转盘 => xing_yun_zhuan_pan,
-    金秋回馈 => jin_qiu_hui_kui,
-    冬季回馈 => dong_ji_hui_kui,
-    大侠回归 => da_xia_hui_gui,
-    登录商店 => deng_lu_shang_dian,
-    豪侠出世 => hao_xia_chu_shi,
-    秘籍封印 => mi_ji_feng_yin,
-    中秋礼盒 => zhong_qiu_li_he,
-    乐斗能量 => le_dou_neng_liang,
-    重阳太白诗会 => chong_yang_tai_bai_shi_hui,
+    分享,
+    乐斗,
+    武林,
+    结拜,
+    侠侣,
+    群侠,
+    矿洞,
+    掠夺,
+    踢馆,
+    许愿,
+    历练,
+    幻境,
+    门派,
+    会武,
+    背包,
+    竞技场,
+    十二宫,
+    抢地盘,
+    侠客岛,
+    世界树,
+    每日奖励,
+    每日宝箱,
+    邪神秘宝,
+    华山论剑,
+    巅峰之战,
+    镖行天下,
+    群雄逐鹿,
+    画卷迷踪,
+    任务,
+    帮派祭坛,
+    梦想之旅,
+    问鼎天下,
+    帮派商会,
+    武林盟主,
+    全民乱斗,
+    侠士客栈,
+    江湖长梦,
+    深渊之潮,
+    时空遗迹,
+    龙凰之境,
+    我的帮派,
+    门派邀请赛,
+    帮派远征军,
+    飞升大作战,
+    今日活跃度,
+    帮派黄金联赛,
+    任务派遣中心,
+    领取徒弟经验,
+    仙武修真,
+    乐斗黄历,
+    器魂附魔,
+    兑换码,
+    激运牌,
+    猜单双,
+    娃娃机,
+    开学季,
+    刮刮卡,
+    吉利兑,
+    万圣节,
+    乐斗驿站,
+    神魔转盘,
+    登录有礼,
+    徽章战令,
+    职业挑战,
+    挑战领奖,
+    斗境探秘,
+    深渊秘宝,
+    活跃礼包,
+    乐斗游记,
+    浩劫宝箱,
+    周周礼包,
+    好礼提升,
+    幸运金蛋,
+    元武登高,
+    乐斗菜单,
+    幸运转盘,
+    金秋回馈,
+    冬季回馈,
+    大侠回归,
+    登录商店,
+    豪侠出世,
+    秘籍封印,
+    中秋礼盒,
+    乐斗能量,
+    重阳太白诗会,
 }
 
 #[cfg(test)]
@@ -224,5 +310,57 @@ mod tests {
         for task in Task::all() {
             assert!(seen.insert(format!("{task:?}")), "任务重复登记：{task:?}");
         }
+    }
+
+    // 解析 mod 声明并校验 `#[path = "..."]` 文件名与模块名一致，返回模块名集合
+    fn parse_mod_declarations(
+        src: &str,
+        dir: &str,
+    ) -> Result<std::collections::BTreeSet<String>, String> {
+        let lines: Vec<&str> = src.lines().collect();
+        let mut declared = std::collections::BTreeSet::new();
+        let attr_prefix = format!("#[path = \"{dir}");
+        for (i, line) in lines.iter().enumerate() {
+            let Some(module) = line.strip_prefix("mod ").and_then(|s| s.strip_suffix(';')) else {
+                continue;
+            };
+            let prev = if i == 0 { "" } else { lines[i - 1] };
+            if let Some(rest) = prev.strip_prefix(&attr_prefix) {
+                let file = rest.strip_suffix("\"]").unwrap();
+                let stem = file.strip_suffix(".rs").unwrap();
+                if stem != module {
+                    return Err(format!("#[path] 文件名与模块名不一致：{file}"));
+                }
+            }
+            declared.insert(module.to_string());
+        }
+        Ok(declared)
+    }
+
+    // mod 声明、目录文件与 tasks! 列表保持一致
+    #[test]
+    fn test_task_mods_consistent() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let src = std::fs::read_to_string(root.join("src/dw/tasks.rs")).unwrap();
+        let declared = parse_mod_declarations(&src, "tasks/").unwrap();
+        let mut files = std::collections::BTreeSet::new();
+        for entry in std::fs::read_dir(root.join("src/dw/tasks")).unwrap() {
+            let name = entry.unwrap().file_name().into_string().unwrap();
+            if let Some(stem) = name.strip_suffix(".rs") {
+                files.insert(stem.to_string());
+            }
+        }
+        let tasks: std::collections::BTreeSet<String> =
+            Task::all().iter().map(|task| format!("{task:?}")).collect();
+        assert_eq!(declared, files, "mod 声明与 tasks/ 目录文件不一致");
+        assert_eq!(declared, tasks, "tasks! 列表与 mod 声明不一致");
+    }
+
+    // 错配的 #[path] 与模块名应被拒绝
+    #[test]
+    fn test_task_mod_mismatch_rejected() {
+        let src = "#[path = \"tasks/分享.rs\"]\nmod 乐斗;\n";
+        let err = parse_mod_declarations(src, "tasks/").unwrap_err();
+        assert_eq!(err, "#[path] 文件名与模块名不一致：分享.rs");
     }
 }

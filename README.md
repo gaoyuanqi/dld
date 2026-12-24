@@ -199,6 +199,6 @@ https://dld.qzapp.z.qq.com/qpet/cgi-bin/phonepk?
 
 游戏新增诗句而工具报「诗句库未收录」时，欢迎直接提交 PR 补充：
 
-1. 编辑 `src/dw/tasks/chong_yang_tai_bai_shi_hui.rs`，把 `("上句", "下句")` 格式的诗对追加到 `诗句` 常量，五言跟在五言组末尾、七言跟在七言组末尾
+1. 编辑 `src/dw/tasks/重阳太白诗会.rs`，把 `("上句", "下句")` 格式的诗对追加到 `诗句` 常量，五言跟在五言组末尾、七言跟在七言组末尾
 2. 运行 `cargo fmt && cargo clippy -- -D warnings && cargo test` 验证（分组或配对不对测试会报错）
 3. 提交 PR，CI 会自动检查格式与全部测试
