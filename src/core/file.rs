@@ -1,11 +1,11 @@
-//! 原子写文件工具：写同目录临时文件后 rename 替换目标，避免产生半截文件
+//! 文件工具：原子写入（临时文件 + rename）与单实例文件锁
 
 use std::ffi::OsString;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 
 /// 原子写入文件：同目录临时文件写完后 `rename` 替换目标文件
 ///
@@ -36,15 +36,46 @@ fn temp_path(path: &Path) -> PathBuf {
 fn write_temp(path: &Path, content: &[u8]) -> Result<()> {
     let mut options = fs::OpenOptions::new();
     options.write(true).create(true).truncate(true);
+
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;
         options.mode(0o600);
     }
+
     let mut file = options.open(path).context("创建临时文件失败")?;
     file.write_all(content).context("写入临时文件失败")?;
     file.sync_all().context("同步临时文件失败")?;
     Ok(())
+}
+
+/// 尝试获取文件独占锁，成功返回持有锁的文件句柄
+///
+/// 句柄关闭或进程退出时自动释放锁；已被其他句柄占用时返回错误
+/// Unix 下新建锁文件权限为 0600
+pub fn try_lock_file(path: &Path) -> Result<fs::File> {
+    let mut options = fs::OpenOptions::new();
+    options.read(true).write(true).create(true);
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+
+    let file = options
+        .open(path)
+        .with_context(|| format!("打开锁文件失败：{}", path.display()))?;
+
+    match file.try_lock() {
+        Ok(()) => Ok(file),
+        Err(fs::TryLockError::WouldBlock) => {
+            bail!("获取文件锁失败（{}）：已有其他实例正在运行", path.display())
+        }
+        Err(fs::TryLockError::Error(e)) => {
+            Err(e).with_context(|| format!("获取文件锁失败：{}", path.display()))
+        }
+    }
 }
 
 #[cfg(test)]
@@ -125,5 +156,33 @@ mod tests {
         );
         assert!(msg.contains("创建临时文件失败"), "{msg}");
         assert!(!msg.contains(".tmp."), "{msg}");
+    }
+
+    // 独占锁：持有期间再次获取失败，释放后可重新获取
+    #[test]
+    fn test_try_lock_file_conflict_and_release() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("dld.lock");
+
+        let first = try_lock_file(&path).unwrap();
+        assert!(try_lock_file(&path).is_err());
+
+        drop(first);
+        let second = try_lock_file(&path).unwrap();
+        drop(second);
+    }
+
+    // Unix 下锁文件权限应为 0600
+    #[cfg(unix)]
+    #[test]
+    fn test_try_lock_file_private_permissions() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("dld.lock");
+        let _lock = try_lock_file(&path).unwrap();
+
+        let mode = fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
     }
 }

@@ -8,6 +8,7 @@
 //!   cookies.json           账号 Cookie
 //!   config/                账号配置（<qq>.json）
 //!   logs/                  运行日志
+//!   .dld.lock              单实例锁文件
 //! ```
 
 use std::fs;
@@ -24,6 +25,7 @@ pub struct Paths {
     config_dir: PathBuf,
     cookies_file: PathBuf,
     global_config_file: PathBuf,
+    lock_file: PathBuf,
 }
 
 impl Paths {
@@ -47,6 +49,7 @@ impl Paths {
             config_dir: data_dir.join("config"),
             cookies_file: data_dir.join("cookies.json"),
             global_config_file: data_dir.join("global_config.json"),
+            lock_file: data_dir.join(".dld.lock"),
             data_dir: data_dir.to_path_buf(),
         };
         paths.ensure_dirs()?;
@@ -78,6 +81,11 @@ impl Paths {
     /// 返回程序数据根目录
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
+    }
+
+    /// 返回单实例锁文件路径
+    pub fn lock_file(&self) -> &Path {
+        &self.lock_file
     }
 
     /// 返回项目本地日志目录的路径

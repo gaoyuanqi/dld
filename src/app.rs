@@ -18,6 +18,7 @@ use tokio::sync::mpsc::{Sender, channel};
 use crate::core::accounts::{Account, AccountStore};
 use crate::core::client::{self, DaLeDouClient};
 use crate::core::config::{AccountConfig, GlobalConfig, UpdatableConfig, get_leaf_value};
+use crate::core::file;
 use crate::core::log::{
     LOG_CHANNEL_CAPACITY, LogMessage, LogWriter, Logger, cleanup_old_logs, remove_account_logs,
 };
@@ -30,20 +31,28 @@ pub struct App {
     paths: Paths,
     http_client: Client,
     accounts: AccountStore,
+    /// 单实例文件锁，持有期间阻止其他进程操作数据目录（Drop 时自动释放）
+    _lock: fs::File,
 }
 
 impl App {
-    /// 初始化应用程序（路径 → HTTP 客户端 → 账号存储）
+    /// 初始化应用程序（路径 → 单实例锁 → HTTP 客户端 → 账号存储）
     pub fn init() -> Result<Self> {
         let paths = Paths::new()?;
+
         // 每次启动统一收紧权限，覆盖老用户升级前创建的宽松权限文件
         paths.tighten_permissions()?;
+
+        // 数据目录级单实例锁，防止多进程并发读写 Cookie、配置和日志
+        let lock = file::try_lock_file(paths.lock_file())?;
+
         let http_client = client::default_http_client()?;
         let accounts = AccountStore::new(paths.cookies_file());
         Ok(App {
             paths,
             http_client,
             accounts,
+            _lock: lock,
         })
     }
 
