@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
+use crate::core::file::write_atomic;
+
 /// 配置文件中的单条记录（`#[serde(default)]` 保证未来字段兼容）
 #[derive(Debug, Default, Serialize, Deserialize, Clone)]
 #[serde(default)]
@@ -120,7 +122,7 @@ impl AccountStore {
             .or_insert(account.record.clone());
 
         let json = serde_json::to_string_pretty(&accounts).context("序列化账号数据失败")?;
-        self.write_cookies(&json)?;
+        write_atomic(&self.path, json.as_bytes())?;
 
         Ok(())
     }
@@ -137,37 +139,9 @@ impl AccountStore {
         }
 
         let json = serde_json::to_string_pretty(&accounts).context("序列化账号数据失败")?;
-        self.write_cookies(&json)?;
+        write_atomic(&self.path, json.as_bytes())?;
 
         Ok(true)
-    }
-
-    /// 写入 Cookie 文件并收紧权限（Unix 下 0600，防止其他用户读取）
-    fn write_cookies(&self, json: &str) -> Result<()> {
-        #[cfg(unix)]
-        {
-            use std::io::Write;
-            use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-
-            // 新文件创建即 0600，无先宽松后收紧的窗口期
-            let mut options = fs::OpenOptions::new();
-            options.write(true).create(true).truncate(true).mode(0o600);
-            options
-                .open(&self.path)
-                .with_context(|| format!("写入账号文件失败：{}", self.path.display()))?
-                .write_all(json.as_bytes())
-                .with_context(|| format!("写入账号文件失败：{}", self.path.display()))?;
-
-            // 已存在文件（老用户升级前为 0644）写入后统一收紧
-            fs::set_permissions(&self.path, fs::Permissions::from_mode(0o600))
-                .with_context(|| format!("收紧账号文件权限失败：{}", self.path.display()))?;
-        }
-        #[cfg(not(unix))]
-        {
-            fs::write(&self.path, json)
-                .with_context(|| format!("写入账号文件失败：{}", self.path.display()))?;
-        }
-        Ok(())
     }
 
     /// 加载所有账号（保证至少有一个）

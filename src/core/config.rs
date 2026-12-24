@@ -18,6 +18,8 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 
+use crate::core::file::write_atomic;
+
 /// 校验数值在闭区间 [min, max] 内，越界时报错
 macro_rules! validate_range {
     ($name:expr, $value:expr, $min:expr, $max:expr) => {
@@ -139,11 +141,10 @@ pub trait UpdatableConfig: Default + DeserializeOwned + Serialize {
     /// 配置节标题，如 "全局配置"、"账号配置"
     fn section_title() -> &'static str;
 
-    /// 序列化并写入文件
+    /// 序列化并原子写入文件
     fn save(path: &Path, config: &Self) -> Result<()> {
         let json = serde_json::to_string_pretty(config)?;
-        fs::write(path, json)
-            .with_context(|| format!("写入{}失败：{}", Self::section_title(), path.display()))
+        write_atomic(path, json.as_bytes())
     }
 
     /// 配置文件不存在时创建默认文件，已存在则跳过

@@ -3,6 +3,7 @@
 //! # 主要类型
 //!
 //! - [`config`] — 全局配置与账号配置的结构体定义及校验
+//! - [`file`] — 原子写文件工具（临时文件 + rename）
 //! - [`client`] — 大乐斗 HTTP 客户端，处理 GBK 解码、Cookie 校验
 //! - [`log`] — 任务日志写入与过期清理
 //! - [`clock`] — 统一时钟，固定上海时区的当前时间
@@ -13,5 +14,6 @@ pub mod accounts;
 pub mod client;
 pub mod clock;
 pub mod config;
+pub mod file;
 pub mod log;
 pub mod paths;

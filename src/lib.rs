@@ -16,7 +16,8 @@
 //!   -> app (应用编排与展示：登记, 注销, 标准目录, 同步配置, 代玩)
 //!      -> dw (玩法层)     core (核心层)
 //!         - daledou        - config
-//!         - tasks          - client
+//!         - tasks          - file
+//!                          - client
 //!                          - log
 //!                          - clock
 //!                          - accounts
