@@ -79,11 +79,11 @@ impl App {
         Ok(())
     }
 
-    /// 注销账号：删除 Cookie → 配置 → 日志
+    /// 注销账号：删除配置 → 日志 → Cookie 记录
+    ///
+    /// 先删文件再移除账号记录，中途失败时账号记录仍在，可重跑注销
     pub fn unregister(&self, qq: &str) -> Result<()> {
-        if self.accounts.remove(qq)? {
-            println!("\n{qq} 注销成功！");
-        } else {
+        if !self.accounts.contains(qq)? {
             println!("\n未找到 QQ {qq} 的账号，无需移除");
             return Ok(());
         }
@@ -93,8 +93,10 @@ impl App {
             fs::remove_file(&path)
                 .with_context(|| format!("删除账号配置失败：{}", path.display()))?;
         }
-        remove_account_logs(self.paths.logs_dir(), qq);
+        remove_account_logs(self.paths.logs_dir(), qq)?;
+        self.accounts.remove(qq)?;
 
+        println!("\n{qq} 注销成功！");
         Ok(())
     }
 

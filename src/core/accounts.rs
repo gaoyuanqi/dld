@@ -127,6 +127,12 @@ impl AccountStore {
         Ok(())
     }
 
+    /// 账号是否存在（校验 QQ 格式）
+    pub fn contains(&self, qq: &str) -> Result<bool> {
+        validate_qq(qq)?;
+        Ok(self.load_cookies()?.contains_key(qq))
+    }
+
     /// 删除指定 QQ 的账号记录，返回是否确实删除（`false` 表示未找到）
     ///
     /// QQ 号必须为纯数字，非法值直接报错
@@ -394,6 +400,18 @@ mod tests {
 
         // 账号文件保持不变
         assert_eq!(fs::read_to_string(&path).unwrap(), before);
+    }
+
+    #[test]
+    fn test_contains() {
+        let (store, _dir) = temp_store();
+        store.save(&sample_account("10001")).unwrap();
+
+        assert!(store.contains("10001").unwrap());
+        assert!(!store.contains("99999").unwrap());
+        // 非法 QQ 报错
+        assert!(store.contains("../global_config").is_err());
+        assert!(store.contains("").is_err());
     }
 
     // ── 文件权限测试（仅 Unix，Cookie 文件应仅所有者可读写） ──

@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use jiff::Span;
 use jiff::civil::{Date, DateTime};
 use tokio::sync::mpsc::error::TrySendError;
@@ -167,9 +167,12 @@ fn log_file_path(logs_dir: &Path, qq: &str, date: Date) -> PathBuf {
 }
 
 /// 删除指定 QQ 的全部日志，目录不存在则无操作
-pub fn remove_account_logs(logs_dir: &Path, qq: &str) {
+pub fn remove_account_logs(logs_dir: &Path, qq: &str) -> Result<()> {
     let dir = logs_dir.join(qq);
-    let _ = fs::remove_dir_all(&dir);
+    if !dir.exists() {
+        return Ok(());
+    }
+    fs::remove_dir_all(&dir).with_context(|| format!("删除账号日志失败：{}", dir.display()))
 }
 
 /// 清理超过保留天数的旧日志文件
@@ -417,5 +420,25 @@ mod tests {
     fn test_cleanup_old_logs_empty_dir() {
         let dir = tempfile::tempdir().unwrap();
         do_cleanup(dir.path(), 30);
+    }
+
+    // 删除账号日志目录：存在则整个目录移除
+    #[test]
+    fn test_remove_account_logs_removes_dir() {
+        let dir = tempfile::tempdir().unwrap();
+        let qq_dir = dir.path().join("123456");
+        fs::create_dir_all(&qq_dir).unwrap();
+        fs::write(qq_dir.join("2026-06-15.log"), b"log").unwrap();
+
+        remove_account_logs(dir.path(), "123456").unwrap();
+
+        assert!(!qq_dir.exists());
+    }
+
+    // 日志目录不存在时视为成功
+    #[test]
+    fn test_remove_account_logs_missing_ok() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(remove_account_logs(dir.path(), "123456").is_ok());
     }
 }
