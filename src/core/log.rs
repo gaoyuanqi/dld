@@ -10,6 +10,8 @@
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use anyhow::{Result, bail};
 use jiff::Span;
@@ -35,14 +37,22 @@ pub struct LogMessage {
 pub struct Logger {
     tx: Sender<LogMessage>,
     qq: String,
+    /// 通道满时丢弃的消息计数，由 App 汇总输出
+    dropped: Arc<AtomicUsize>,
 }
 
 impl Logger {
     /// 创建日志记录器
     ///
     /// 创建前校验日志目录可写，消息由 [`LogWriter`] 统一落盘，
-    /// 是否同步输出到控制台由 [`LogWriter::new`] 的开关控制
-    pub fn new(logs_dir: &Path, qq: &str, tx: Sender<LogMessage>) -> Result<Self> {
+    /// 是否同步输出到控制台由 [`LogWriter::new`] 的开关控制；
+    /// 通道满丢弃消息时累加到 `dropped` 计数
+    pub fn new(
+        logs_dir: &Path,
+        qq: &str,
+        tx: Sender<LogMessage>,
+        dropped: Arc<AtomicUsize>,
+    ) -> Result<Self> {
         let log_dir = logs_dir.join(qq);
 
         // 确保日志目录存在
@@ -60,10 +70,11 @@ impl Logger {
         Ok(Self {
             tx,
             qq: qq.to_string(),
+            dropped,
         })
     }
 
-    /// 记录日志：发送消息到日志通道（已满时丢弃并提示、关闭时静默，不影响任务执行）
+    /// 记录日志：发送消息到日志通道（已满时丢弃并累计计数、关闭时静默，不影响任务执行）
     pub fn log(&self, now: DateTime, task_name: &str, result: &str) {
         let msg = LogMessage {
             qq: self.qq.clone(),
@@ -74,7 +85,7 @@ impl Logger {
         match self.tx.try_send(msg) {
             Ok(()) => {}
             Err(TrySendError::Full(_)) => {
-                eprintln!("[{}] 日志通道已满，丢弃一条日志", self.qq);
+                self.dropped.fetch_add(1, Ordering::Relaxed);
             }
             Err(TrySendError::Closed(_)) => {}
         }
@@ -245,7 +256,13 @@ mod tests {
         let (tx, rx) = tokio::sync::mpsc::channel(LOG_CHANNEL_CAPACITY);
         let writer = LogWriter::new(rx, dir.path(), false);
 
-        let logger = Logger::new(dir.path(), "123456", tx.clone()).unwrap();
+        let logger = Logger::new(
+            dir.path(),
+            "123456",
+            tx.clone(),
+            Arc::new(AtomicUsize::new(0)),
+        )
+        .unwrap();
         let now = clock::now().datetime();
         logger.log(now, "开始乐斗", "完成");
         logger.log(now, "帮派任务", "领取成功");
@@ -269,7 +286,8 @@ mod tests {
         let (tx, rx) = tokio::sync::mpsc::channel(2);
         let writer = LogWriter::new(rx, dir.path(), false);
 
-        let logger = Logger::new(dir.path(), "123456", tx.clone()).unwrap();
+        let dropped = Arc::new(AtomicUsize::new(0));
+        let logger = Logger::new(dir.path(), "123456", tx.clone(), Arc::clone(&dropped)).unwrap();
         let now = clock::now().datetime();
         logger.log(now, "一", "1");
         logger.log(now, "二", "2");
@@ -284,6 +302,8 @@ mod tests {
         assert_eq!(lines.len(), 2);
         assert!(lines[0].contains("一：1"));
         assert!(lines[1].contains("二：2"));
+        // 丢弃计数 +1
+        assert_eq!(dropped.load(Ordering::Relaxed), 1);
     }
 
     // 通道积压被消费后恢复，后续日志正常发送
@@ -291,7 +311,7 @@ mod tests {
     async fn test_channel_recovers_after_consume() {
         let dir = tempfile::tempdir().unwrap();
         let (tx, mut rx) = tokio::sync::mpsc::channel(2);
-        let logger = Logger::new(dir.path(), "123456", tx).unwrap();
+        let logger = Logger::new(dir.path(), "123456", tx, Arc::new(AtomicUsize::new(0))).unwrap();
         let now = clock::now().datetime();
 
         logger.log(now, "一", "1");
@@ -316,8 +336,10 @@ mod tests {
         let (tx, rx) = tokio::sync::mpsc::channel(LOG_CHANNEL_CAPACITY);
         let writer = LogWriter::new(rx, dir.path(), false);
 
-        let logger_a = Logger::new(dir.path(), "111", tx.clone()).unwrap();
-        let logger_b = Logger::new(dir.path(), "222", tx.clone()).unwrap();
+        let logger_a =
+            Logger::new(dir.path(), "111", tx.clone(), Arc::new(AtomicUsize::new(0))).unwrap();
+        let logger_b =
+            Logger::new(dir.path(), "222", tx.clone(), Arc::new(AtomicUsize::new(0))).unwrap();
         let now = clock::now().datetime();
         logger_a.log(now, "开始乐斗", "完成");
         logger_b.log(now, "帮派任务", "领取成功");
