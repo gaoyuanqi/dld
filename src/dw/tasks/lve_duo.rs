@@ -12,6 +12,7 @@
 
 use std::time::Duration;
 
+use anyhow::{Result, bail};
 use serde::Deserialize;
 use tokio::time;
 
@@ -114,8 +115,8 @@ async fn 掠夺(d: &DaLeDou) {
         }
 
         match 选择目标(&data.granary_info, target_power) {
-            Err(msg) => {
-                d.log(TASK, &msg);
+            Err(e) => {
+                d.log(TASK, &format!("{e}"));
                 return;
             }
             Ok(Some(id)) => {
@@ -140,9 +141,9 @@ async fn 掠夺(d: &DaLeDou) {
 
 /// 从粮仓列表中选出第一个可掠夺的粮仓 id
 ///
-/// 跳过已占领或无人防守的粮仓；首位防守者战力解析失败或数值异常时返回错误文案，
+/// 跳过已占领或无人防守的粮仓；首位防守者战力解析失败或数值异常时返回错误，
 /// 战力高于目标战力时跳过
-fn 选择目标(granary_info: &[GranaryInfo], target_power: u32) -> Result<Option<&str>, String> {
+fn 选择目标(granary_info: &[GranaryInfo], target_power: u32) -> Result<Option<&str>> {
     for item in granary_info {
         // 已占领或者防守列表为空
         if item.situation == "1" || item.defend_list.is_empty() {
@@ -153,11 +154,11 @@ fn 选择目标(granary_info: &[GranaryInfo], target_power: u32) -> Result<Optio
         let first = &item.defend_list[0];
         let first_power: f64 = match first.power.parse() {
             Ok(v) => v,
-            Err(e) => return Err(format!("解析 power 字段失败：{e}")),
+            Err(e) => bail!("解析 power 字段失败：{e}"),
         };
 
         if first_power < 0.0 || !first_power.is_finite() {
-            return Err(format!("power 数值异常：{first_power}"));
+            bail!("power 数值异常：{first_power}");
         }
 
         // 高于目标战力
@@ -332,7 +333,7 @@ mod tests {
     #[test]
     fn test_select_target_parse_error() {
         let list = [granary("a", "0", &["abc"]), granary("b", "0", &["1"])];
-        let msg = 选择目标(&list, 1000).unwrap_err();
+        let msg = 选择目标(&list, 1000).unwrap_err().to_string();
         assert!(msg.contains("解析 power 字段失败"), "{msg}");
     }
 
@@ -341,7 +342,7 @@ mod tests {
     fn test_select_target_invalid_power() {
         for power in ["-1", "NaN", "inf"] {
             let list = [granary("a", "0", &[power])];
-            let msg = 选择目标(&list, 1000).unwrap_err();
+            let msg = 选择目标(&list, 1000).unwrap_err().to_string();
             assert!(msg.contains("power 数值异常"), "{power} => {msg}");
         }
     }
