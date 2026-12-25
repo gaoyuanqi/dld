@@ -1,19 +1,12 @@
-//! 周四领取
+//! 领取
 
-use jiff::civil::Weekday;
 use serde::Deserialize;
 
-use crate::core::clock;
 use crate::dw::daledou::DaLeDou;
 
 const TASK: &str = "新春礼包";
 
 pub async fn run(d: &DaLeDou) {
-    // 不是星期四
-    if clock::now().weekday() != Weekday::Thursday {
-        return;
-    }
-
     #[derive(Deserialize)]
     struct Query {
         result: String,
