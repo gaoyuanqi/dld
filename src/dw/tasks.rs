@@ -55,6 +55,8 @@ mod 十二宫;
 mod 华山论剑;
 #[path = "tasks/历练.rs"]
 mod 历练;
+#[path = "tasks/双节签到.rs"]
+mod 双节签到;
 #[path = "tasks/吉利兑.rs"]
 mod 吉利兑;
 #[path = "tasks/周周礼包.rs"]
@@ -290,6 +292,7 @@ tasks! {
     秘籍封印,
     中秋礼盒,
     乐斗能量,
+    双节签到,
     重阳太白诗会,
 }
 
@@ -300,7 +303,7 @@ mod tests {
     // 任务列表数量：锁定登记完整性，防止重构时漏任务
     #[test]
     fn test_task_all_count() {
-        assert_eq!(Task::all().len(), 85);
+        assert_eq!(Task::all().len(), 86);
     }
 
     // 任务列表不允许重复
