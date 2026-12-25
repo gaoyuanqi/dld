@@ -99,6 +99,8 @@ mod 挑战领奖;
 mod 掠夺;
 #[path = "tasks/斗境探秘.rs"]
 mod 斗境探秘;
+#[path = "tasks/新春礼包.rs"]
+mod 新春礼包;
 #[path = "tasks/时空遗迹.rs"]
 mod 时空遗迹;
 #[path = "tasks/梦想之旅.rs"]
@@ -293,6 +295,7 @@ tasks! {
     中秋礼盒,
     乐斗能量,
     双节签到,
+    新春礼包,
     重阳太白诗会,
 }
 
@@ -303,7 +306,7 @@ mod tests {
     // 任务列表数量：锁定登记完整性，防止重构时漏任务
     #[test]
     fn test_task_all_count() {
-        assert_eq!(Task::all().len(), 86);
+        assert_eq!(Task::all().len(), 87);
     }
 
     // 任务列表不允许重复
