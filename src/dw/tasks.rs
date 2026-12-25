@@ -63,6 +63,8 @@ mod 吉利兑;
 mod 周周礼包;
 #[path = "tasks/器魂附魔.rs"]
 mod 器魂附魔;
+#[path = "tasks/圣诞有礼.rs"]
+mod 圣诞有礼;
 #[path = "tasks/大侠回归.rs"]
 mod 大侠回归;
 #[path = "tasks/好礼提升.rs"]
@@ -296,6 +298,7 @@ tasks! {
     乐斗能量,
     双节签到,
     新春礼包,
+    圣诞有礼,
     重阳太白诗会,
 }
 
@@ -306,7 +309,7 @@ mod tests {
     // 任务列表数量：锁定登记完整性，防止重构时漏任务
     #[test]
     fn test_task_all_count() {
-        assert_eq!(Task::all().len(), 87);
+        assert_eq!(Task::all().len(), 88);
     }
 
     // 任务列表不允许重复
