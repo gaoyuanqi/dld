@@ -49,7 +49,6 @@ struct Query {
 
 #[derive(Deserialize)]
 struct GiftInfo {
-    #[serde(default)]
     status: String,
 }
 
