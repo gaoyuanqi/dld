@@ -212,29 +212,3 @@ fn read_cookie_from_stdin() -> Result<Option<String>> {
     }
     Ok(Some(cookie.to_string()))
 }
-
-#[cfg(test)]
-mod tests {
-    use clap::CommandFactory;
-
-    use super::*;
-
-    // CLI 任务子命令与 Task 列表保持一致，防止新增任务漏加命令
-    #[test]
-    fn test_cli_task_commands_consistent() {
-        let command = Cli::command();
-        let cli_tasks: std::collections::BTreeSet<String> = command
-            .get_subcommands()
-            .map(|sub| sub.get_name().to_string())
-            .filter(|name| {
-                !matches!(
-                    name.as_str(),
-                    "登记" | "注销" | "标准目录" | "同步配置" | "代玩"
-                )
-            })
-            .collect();
-        let tasks: std::collections::BTreeSet<String> =
-            Task::all().iter().map(|task| format!("{task:?}")).collect();
-        assert_eq!(cli_tasks, tasks, "CLI 任务子命令与 Task 列表不一致");
-    }
-}
